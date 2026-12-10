@@ -1,4 +1,784 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Wiring Kelistrikan Industri — Star-Delta & DOL</title>
+<style>
+  :root {
+    --bg-base: #060a12;
+    --bg-panel: #0d1422;
+    --bg-card: #111a2e;
+    --bg-elevated: #17233c;
+    --border-subtle: #1e2d4a;
+    --border-strong: #2d426b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --phase-r: #ef4444;
+    --phase-s: #eab308;
+    --phase-t: #3b82f6;
+    --neutral: #06b6d4;
+    --ctrl-live: #f97316;
+    --active-green: #22c55e;
+    --active-amber: #f59e0b;
+    --active-blue: #38bdf8;
+    --active-red: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  /* HEADER & NAVIGATION */
+  header {
+    background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .header-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+
+  .brand p {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #070b14;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #fff;
+    border-color: #38bdf8;
+    box-shadow: 0 2px 12px rgba(2, 132, 199, 0.4);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 20px 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* CONTROL CONSOLE */
+  .console-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    transition: transform 0.1s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    user-select: none;
+  }
+
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-mcb-on {
+    background: linear-gradient(135deg, #065f46, #047857);
+    border-color: #10b981;
+    color: #ecfdf5;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-mcb-off {
+    background: #1e293b;
+    border-color: #475569;
+    color: #cbd5e1;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    border-color: #4ade80;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+  }
+
+  .btn-delta {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    border-color: #60a5fa;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.35);
+  }
+
+  .btn-stop {
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+    border-color: #f87171;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+  }
+
+  .btn-trip {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+
+  .btn-trip.tripped {
+    background: #d97706;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
+  }
+
+  .btn-demo {
+    background: linear-gradient(135deg, #6d28d9, #7c3aed);
+    border-color: #a78bfa;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.35);
+  }
+
+  .btn-demo.running {
+    background: linear-gradient(135deg, #be185d, #db2777);
+    border-color: #f472b6;
+    animation: pulse-demo 1.5s infinite;
+  }
+
+  @keyframes pulse-demo {
+    0%, 100% { box-shadow: 0 0 10px rgba(236, 72, 153, 0.4); }
+    50% { box-shadow: 0 0 22px rgba(236, 72, 153, 0.8); }
+  }
+
+  .btn-pin {
+    background: rgba(6, 182, 212, 0.12);
+    border-color: #06b6d4;
+    color: #67e8f9;
+  }
+
+  /* TIMER SLIDER BOX */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #080d18;
+    border: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+  }
+
+  .timer-box input[type="range"] {
+    width: 85px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .timer-readout {
+    background: #0f172a;
+    border: 1px solid #1e3a8a;
+    color: #38bdf8;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 700;
+    min-width: 58px;
+    text-align: center;
+  }
+
+  /* STATUS STRIP: LAMPS + MOTOR */
+  .status-strip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    background: #080d18;
+    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+    padding: 10px 14px;
+  }
+
+  @media (max-width: 900px) {
+    .status-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lamps-and-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .lamps-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #0d1526;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .lamp-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .lamp-bulb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #334155;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .lamp-bulb::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .lamp-bulb.on-green {
+    background: #22c55e;
+    border-color: #86efac;
+    box-shadow: 0 0 16px #22c55e, inset 0 0 6px #fff;
+  }
+
+  .lamp-bulb.on-amber {
+    background: #f59e0b;
+    border-color: #fde68a;
+    box-shadow: 0 0 16px #f59e0b, inset 0 0 6px #fff;
+  }
+
+  .lamp-bulb.on-blue {
+    background: #38bdf8;
+    border-color: #bae6fd;
+    box-shadow: 0 0 16px #38bdf8, inset 0 0 6px #fff;
+  }
+
+  .lamp-bulb.on-red {
+    background: #ef4444;
+    border-color: #fecaca;
+    box-shadow: 0 0 18px #ef4444, inset 0 0 6px #fff;
+    animation: blink-trip 0.7s infinite alternate;
+  }
+
+  @keyframes blink-trip {
+    from { opacity: 1; }
+    to { opacity: 0.45; }
+  }
+
+  .lamp-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .live-banner {
+    flex: 1;
+    min-width: 250px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.7);
+    border-left: 3px solid #38bdf8;
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+
+  /* MOTOR WIDGET */
+  .motor-widget {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0d1526;
+    border: 1px solid var(--border-subtle);
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+
+  .rotor-housing {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid #475569;
+    background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .rotor-housing.active-star {
+    border-color: #f59e0b;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+  }
+
+  .rotor-housing.active-full {
+    border-color: #22c55e;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+  }
+
+  .rotor-shaft {
+    width: 34px;
+    height: 34px;
+    position: relative;
+  }
+
+  @keyframes spin-motor {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .spin-star {
+    animation: spin-motor 1.6s linear infinite;
+  }
+
+  .spin-delta {
+    animation: spin-motor 0.42s linear infinite;
+  }
+
+  .motor-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .motor-status {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .motor-rpm {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .mode-badge {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    border: 1px solid #334155;
+    background: #090e1a;
+    color: #94a3b8;
+    width: fit-content;
+  }
+
+  /* SCHEMATICS GRID */
+  .schematics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 1120px) {
+    .schematics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .schematic-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .schematic-header {
+    padding: 12px 16px;
+    background: #0d1526;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .schematic-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .schematic-sub {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .voltage-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #070b14;
+    border: 1px solid var(--border-strong);
+    color: #38bdf8;
+    white-space: nowrap;
+  }
+
+  /* BLUEPRINT CANVAS WITH ENGINEERING GRID */
+  .blueprint-canvas {
+    padding: 14px;
+    background-color: #070c16;
+    background-image:
+      linear-gradient(to right, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
+      linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 540px;
+  }
+
+  .blueprint-canvas svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  /* REAL-TIME CURRENT FLOW ANIMATION (.live-flow) */
+  @keyframes current-flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  .live-flow {
+    stroke-dasharray: 8 4;
+    animation: current-flow 0.55s linear infinite;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+
+  /* MECHANICAL CONTACT BLADE TRANSITION */
+  .contact-blade {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.2s ease;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+
+  .pin-group {
+    transition: opacity 0.2s ease;
+  }
+
+  body.hide-pins .pin-group {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* LEGEND BAR */
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 10px 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  /* TECHNICAL DOCUMENTATION SECTION */
+  .doc-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .doc-header {
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 12px;
+  }
+
+  .doc-header h2 {
+    font-size: 1.08rem;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .doc-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .formula-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    background: #080d18;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .formula-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .formula-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .formula-val {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 12px;
+  }
+
+  .step-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .step-card h3 {
+    font-size: 0.86rem;
+    color: #60a5fa;
+    margin-bottom: 6px;
+  }
+
+  .step-card p {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    line-height: 1.55;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    text-align: left;
+  }
+
+  th {
+    background: #080d18;
+    color: #93c5fd;
+    padding: 10px 14px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(30, 45, 74, 0.5);
+    color: #e2e8f0;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pin-pill {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div>
+        <h1>Simulasi Wiring Kelistrikan Industri</h1>
+        <p>Diagram Daya &amp; Kontrol Interaktif • Standar Pin IEC • Animasi Arus &amp; Kontak Real-Time</p>
+      </div>
+    </div>
+
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" id="tab-auto" onclick="switchTab('auto')">1. Star-Delta Otomatis</button>
       <button class="tab-btn" id="tab-manual" onclick="switchTab('manual')">2. Star-Delta Manual</button>
@@ -7,36 +787,214 @@
     </nav>
   </div>
 </header>
-<!-- ... existing code ... -->
-      <button id="btn-toggle-pins" class="btn btn-pin mono" onclick="togglePinLabels()">
-        <span>No. Pin: TAMPIL</span>
-      </button>
+
+<main>
+  <!-- PANEL KONTROL SIMULASI -->
+  <section class="console-panel" aria-label="Panel Kontrol Simulasi">
+    <div class="controls-bar">
+      <div class="btn-group">
+        <button id="btn-mcb-pwr" class="btn btn-mcb-off" onclick="toggleMCBPwr()">
+          <span>⚡ MCB Daya: OFF</span>
+        </button>
+
+        <button id="btn-mcb-ctrl" class="btn btn-mcb-off" onclick="toggleMCBCtrl()">
+          <span>🔌 MCB Kontrol: OFF</span>
+        </button>
+
+        <button id="btn-start" class="btn btn-start" onclick="pressStart()" disabled>
+          <span>▶ PB START</span>
+        </button>
+
+        <button id="btn-delta" class="btn btn-delta hidden" onclick="pressDelta()" disabled>
+          <span>△ PB2 DELTA</span>
+        </button>
+
+        <button id="btn-stop" class="btn btn-stop" onclick="pressStop()">
+          <span>■ PB STOP</span>
+        </button>
+
+        <button id="btn-trip" class="btn btn-trip" onclick="toggleTrip()">
+          <span>⚠ Simulasi TOR Trip</span>
+        </button>
+      </div>
+
+      <div class="btn-group">
+        <div id="timer-control-wrap" class="timer-box">
+          <label for="timer-slider" style="color:#94a3b8;font-weight:600;">Timer (-KT1):</label>
+          <input id="timer-slider" type="range" min="1" max="10" value="4" oninput="setTimerDuration(this.value)">
+          <span id="timer-display" class="timer-readout mono">4.0s</span>
+        </div>
+
+        <button id="btn-demo" class="btn btn-demo" onclick="toggleDemo()">
+          <span>🎬 DEMO OTOMATIS</span>
+        </button>
+
+        <button id="btn-toggle-pins" class="btn btn-pin mono" onclick="togglePinLabels()">
+          <span>No. Pin: TAMPIL</span>
+        </button>
+      </div>
     </div>
 
     <!-- INDIKATOR LAMPU & MOTOR -->
     <div class="status-strip">
-      <div class="lamps-box">
-        <div class="lamp-item">
-          <div id="lamp-run" class="lamp-bulb"></div>
-          <span class="lamp-label mono">H1 RUN</span>
+      <div class="lamps-and-banner">
+        <div class="lamps-box">
+          <div class="lamp-item">
+            <div id="lamp-run" class="lamp-bulb"></div>
+            <span class="lamp-label mono">H1 RUN</span>
+          </div>
+          <div class="lamp-item" id="lamp-star-box">
+            <div id="lamp-star" class="lamp-bulb"></div>
+            <span id="lamp-star-label" class="lamp-label mono">H2 STAR</span>
+          </div>
+          <div class="lamp-item" id="lamp-delta-box">
+            <div id="lamp-delta" class="lamp-bulb"></div>
+            <span class="lamp-label mono">H3 DELTA</span>
+          </div>
+          <div class="lamp-item">
+            <div id="lamp-trip" class="lamp-bulb"></div>
+            <span class="lamp-label mono">H4 TRIP</span>
+          </div>
         </div>
-        <div class="lamp-item" id="lamp-star-box">
-          <div id="lamp-star" class="lamp-bulb"></div>
-          <span id="lamp-star-label" class="lamp-label mono">H2 STAR</span>
-        </div>
-        <div class="lamp-item" id="lamp-delta-box">
-          <div id="lamp-delta" class="lamp-bulb"></div>
-          <span class="lamp-label mono">H3 DELTA</span>
-        </div>
-        <div class="lamp-item">
-          <div id="lamp-trip" class="lamp-bulb"></div>
-          <span class="lamp-label mono">H4 TRIP</span>
+
+        <div id="live-banner" class="live-banner">
+          <strong>Status Siap:</strong> Nyalakan <b>MCB Daya</b> &amp; <b>MCB Kontrol</b> lalu tekan <b>PB START</b> (atau klik <b>DEMO OTOMATIS</b>) untuk melihat simulasi aliran arus.
         </div>
       </div>
 
       <div class="motor-widget">
-<!-- ... existing code ... -->
-    // Tampilkan/sembunyikan kontrol khusus tab
+        <div id="rotor-housing" class="rotor-housing">
+          <svg id="rotor-shaft" class="rotor-shaft" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="20" y1="3" x2="20" y2="37" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="3" y1="20" x2="37" y2="20" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="4.5" fill="#e2e8f0"/>
+          </svg>
+        </div>
+        <div class="motor-info">
+          <span id="motor-status-text" class="motor-status">MOTOR BERHENTI (OFF)</span>
+          <span id="motor-rpm-text" class="motor-rpm mono">0 RPM • Arus 0.0 A</span>
+          <span id="mode-badge" class="mode-badge mono">STANDBY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGENDA WARNA PENGHANTAR -->
+  <div class="legend-bar">
+    <strong style="color:#fff;">Kode Warna Kabel:</strong>
+    <div class="legend-item"><span class="swatch" style="background:#ef4444;"></span> Fasa L1 (R)</div>
+    <div class="legend-item"><span class="swatch" style="background:#eab308;"></span> Fasa L2 (S)</div>
+    <div class="legend-item"><span class="swatch" style="background:#3b82f6;"></span> Fasa L3 (T)</div>
+    <div class="legend-item"><span class="swatch" style="background:#06b6d4;"></span> Netral (N)</div>
+    <div class="legend-item"><span class="swatch" style="background:#f97316;"></span> Kontrol Standby (220V)</div>
+    <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span> Jalur Aktif / Energized</div>
+    <div class="legend-item" style="margin-left:auto;color:#67e8f9;">💡 Klik simbol MCB / PB langsung pada diagram untuk interaksi</div>
+  </div>
+
+  <!-- AREA DIAGRAM DAYA & KONTROL -->
+  <section id="schematics-container" class="schematics-grid" aria-label="Diagram Wiring"></section>
+
+  <!-- DOKUMENTASI TEKNIS & TABEL PIN IEC -->
+  <section id="doc-container" class="doc-card" aria-label="Dokumentasi Teknis"></section>
+</main>
+
+<script>
+  // =========================================================================
+  // STATE MANAJEMEN SIMULASI KELISTRIKAN
+  // =========================================================================
+  const state = {
+    activeTab: 'auto',      // 'auto' | 'manual' | 'dol' | 'dol3'
+    mcbPwr: false,
+    mcbCtrl: false,
+    km1: false,             // Kontaktor Utama (-KM1)
+    km2: false,             // Kontaktor Star (-KM2)
+    km3: false,             // Kontaktor Delta (-KM3)
+    torTripped: false,
+    pbStartPressed: false,
+    pbDeltaPressed: false,
+    pbStopPressed: false,
+    timerSet: 4.0,          // Waktu tunda TDR (detik)
+    timerRemaining: 4.0,
+    timerInterval: null,
+    demoRunning: false,
+    demoTimers: [],
+    showPins: true
+  };
+
+  // =========================================================================
+  // HELPER SVG UNTUK PIN TERMINAL & ANIMASI KONTAK
+  // =========================================================================
+  function pinTag(x, y, text, color = '#38bdf8') {
+    const w = Math.max(18, text.length * 6.5 + 8);
+    return `
+      <g class="pin-group">
+        <rect x="${x - w / 2}" y="${y - 7}" width="${w}" height="14" rx="3" fill="#070c16" stroke="${color}" stroke-width="1"/>
+        <text x="${x}" y="${y + 3}" fill="${color}" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">${text}</text>
+      </g>
+    `;
+  }
+
+  function setWire(id, active, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (active) {
+      el.setAttribute('stroke', color);
+      el.style.color = color;
+      el.classList.add('live-flow');
+    } else {
+      el.setAttribute('stroke', '#25334d');
+      el.classList.remove('live-flow');
+    }
+  }
+
+  function setStaticWire(id, active, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('stroke', active ? color : '#25334d');
+  }
+
+  function setContact(id, isClosed, isNC = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (isClosed) {
+      el.style.transform = 'rotate(0deg)';
+      el.setAttribute('stroke', isNC ? '#22c55e' : '#38bdf8');
+    } else {
+      el.style.transform = 'rotate(-26deg)';
+      el.setAttribute('stroke', isNC ? '#ef4444' : '#94a3b8');
+    }
+  }
+
+  function setGlow(id, active, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (active) {
+      el.setAttribute('stroke', color);
+      el.setAttribute('fill', color + '28');
+      el.style.filter = `drop-shadow(0 0 8px ${color})`;
+    } else {
+      el.setAttribute('stroke', '#475569');
+      el.setAttribute('fill', '#111a2e');
+      el.style.filter = 'none';
+    }
+  }
+
+  // =========================================================================
+  // KONTROL INTERAKTIF (MCB, START, DELTA, STOP, TRIP, DEMO)
+  // =========================================================================
+  function switchTab(tab) {
+    stopDemo();
+    clearTimer();
+    state.activeTab = tab;
+    state.km1 = false;
+    state.km2 = false;
+    state.km3 = false;
+    state.timerRemaining = state.timerSet;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+
     const btnDelta = document.getElementById('btn-delta');
     const timerWrap = document.getElementById('timer-control-wrap');
     const lampStarBox = document.getElementById('lamp-star-box');
@@ -73,114 +1031,67 @@
     updateSimulationUI();
   }
 
-  function renderSchematics() {
-    const container = document.getElementById('schematics-container');
-    if (state.activeTab === 'auto' || state.activeTab === 'manual') {
-      const isAuto = state.activeTab === 'auto';
-      container.innerHTML = `
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya 3-Fasa (Power Circuit)
-              </div>
-              <div class="schematic-sub">-KM1 (Main) • -KM2 (Star Jumper Atas) • -KM3 (Delta Jumper Bawah Silang)</div>
-            </div>
-            <span class="voltage-pill mono">3~ 380V / 50Hz</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${getStarDeltaPowerSVG()}
-          </div>
-        </div>
+  function toggleMCBPwr() {
+    state.mcbPwr = !state.mcbPwr;
+    updateSimulationUI();
+  }
 
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#f59e0b;"></span>
-                Diagram Kontrol (${isAuto ? 'Star-Delta Otomatis TDR' : 'Star-Delta Manual PB2'})
-              </div>
-              <div class="schematic-sub">${isAuto ? 'Timer 8-Pin (2-7, 1-4 NC, 1-3 NO) & Interlock Silang 21-22' : 'Tombol Ganda PB2 Delta (1-2 NC & 3-4 NO) & Interlock 21-22'}</div>
-            </div>
-            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${isAuto ? getStarDeltaAutoControlSVG() : getStarDeltaManualControlSVG()}
-          </div>
-        </div>
-      `;
-    } else if (state.activeTab === 'dol') {
-      container.innerHTML = `
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya 1-Fasa DOL (Direct On-Line)
-              </div>
-              <div class="schematic-sub">MCB 2P • Kontaktor -KM1 • Teknik Looping Seri 3 Kutub TOR</div>
-            </div>
-            <span class="voltage-pill mono">1~ 220V (L-N)</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${getDOLPowerSVG()}
-          </div>
-        </div>
+  function toggleMCBCtrl() {
+    state.mcbCtrl = !state.mcbCtrl;
+    if (!state.mcbCtrl) {
+      clearTimer();
+      state.km1 = false;
+      state.km2 = false;
+      state.km3 = false;
+      state.timerRemaining = state.timerSet;
+    }
+    updateSimulationUI();
+  }
 
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#f59e0b;"></span>
-                Diagram Kontrol 1-Fasa DOL (Self-Holding)
-              </div>
-              <div class="schematic-sub">Proteksi TOR (95-96 / 97-98) • PB OFF (1-2) • PB ON (3-4) • Pengunci (13-14)</div>
-            </div>
-            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${getDOLControlSVG()}
-          </div>
-        </div>
-      `;
-    } else {
-      container.innerHTML = `
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya 3-Fasa DOL (Direct On-Line)
-              </div>
-              <div class="schematic-sub">MCB 3P (1-2, 3-4, 5-6) • Kontaktor -KM1 • TOR 3 Kutub Langsung ke U1, V1, W1</div>
-            </div>
-            <span class="voltage-pill mono">3~ 380V / 50Hz</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${getDOL3PowerSVG()}
-          </div>
-        </div>
+  function setTimerDuration(val) {
+    state.timerSet = parseFloat(val);
+    if (!state.km2) {
+      state.timerRemaining = state.timerSet;
+    }
+    document.getElementById('timer-display').textContent = state.timerSet.toFixed(1) + 's';
+    updateSimulationUI();
+  }
 
-        <div class="schematic-card">
-          <div class="schematic-header">
-            <div>
-              <div class="schematic-title">
-                <span class="dot-indicator" style="background:#f59e0b;"></span>
-                Diagram Kontrol 3-Fasa DOL (Self-Holding)
-              </div>
-              <div class="schematic-sub">TOR (95-96 / 97-98) • PB OFF (1-2) • PB START (3-4) • Pengunci (13-14) • H1 RUN & H2 STOP</div>
-            </div>
-            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
-          </div>
-          <div class="blueprint-canvas">
-            ${getDOL3ControlSVG()}
-          </div>
-        </div>
-      `;
+  function clearTimer() {
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
     }
   }
-<!-- ... existing code ... -->
+
+  function pressStart() {
+    if (!state.mcbCtrl || state.torTripped) return;
+
+    state.pbStartPressed = true;
+    updateSimulationUI();
+    setTimeout(() => {
+      state.pbStartPressed = false;
+      updateSimulationUI();
+    }, 260);
+
+    if (state.activeTab === 'auto') {
+      if (!state.km1) {
+        state.km1 = true;
+        state.km2 = true;   // Star ON
+        state.km3 = false;  // Delta OFF
+        state.timerRemaining = state.timerSet;
+        clearTimer();
+        state.timerInterval = setInterval(() => {
+          state.timerRemaining = Math.max(0, +(state.timerRemaining - 0.1).toFixed(1));
+          document.getElementById('timer-display').textContent = state.timerRemaining.toFixed(1) + 's';
+          if (state.timerRemaining <= 0) {
+            clearTimer();
+            state.km2 = false; // Putus Star
+            state.km3 = true;  // Masuk Delta
+          }
+          updateSimulationUI();
+        }, 100);
+      }
     } else if (state.activeTab === 'manual') {
       if (!state.km1 && !state.km3) {
         state.km1 = true;
@@ -192,147 +1103,1045 @@
     }
     updateSimulationUI();
   }
-<!-- ... existing code ... -->
-    // 2. Update Lampu Indikator
+
+  function pressDelta() {
+    if (state.activeTab !== 'manual') return;
+    if (!state.mcbCtrl || state.torTripped || !state.km1 || !state.km2) return;
+
+    state.pbDeltaPressed = true;
+    state.km2 = false; // Kontak NC PB2 (1-2) memutus koil Star -KM2
+    state.km3 = true;  // Kontak NO PB2 (3-4) menyalakan koil Delta -KM3
+    updateSimulationUI();
+
+    setTimeout(() => {
+      state.pbDeltaPressed = false;
+      updateSimulationUI();
+    }, 260);
+  }
+
+  function pressStop() {
+    state.pbStopPressed = true;
+    clearTimer();
+    state.km1 = false;
+    state.km2 = false;
+    state.km3 = false;
+    state.timerRemaining = state.timerSet;
+    document.getElementById('timer-display').textContent = state.timerSet.toFixed(1) + 's';
+    updateSimulationUI();
+
+    setTimeout(() => {
+      state.pbStopPressed = false;
+      updateSimulationUI();
+    }, 260);
+  }
+
+  function toggleTrip() {
+    state.torTripped = !state.torTripped;
+    if (state.torTripped) {
+      clearTimer();
+      state.km1 = false;
+      state.km2 = false;
+      state.km3 = false;
+      state.timerRemaining = state.timerSet;
+    }
+    updateSimulationUI();
+  }
+
+  function togglePinLabels() {
+    state.showPins = !state.showPins;
+    document.body.classList.toggle('hide-pins', !state.showPins);
+    document.getElementById('btn-toggle-pins').innerHTML =
+      `<span>No. Pin: ${state.showPins ? 'TAMPIL' : 'SEMBUNYI'}</span>`;
+  }
+
+  // =========================================================================
+  // FITUR DEMO OTOMATIS (MENJALANKAN URUTAN LENGKAP SECARA OTOMATIS)
+  // =========================================================================
+  function stopDemo() {
+    state.demoTimers.forEach(t => clearTimeout(t));
+    state.demoTimers = [];
+    state.demoRunning = false;
+    const btn = document.getElementById('btn-demo');
+    if (btn) {
+      btn.classList.remove('running');
+      btn.innerHTML = '<span>🎬 DEMO OTOMATIS</span>';
+    }
+  }
+
+  function toggleDemo() {
+    if (state.demoRunning) {
+      stopDemo();
+      return;
+    }
+    state.demoRunning = true;
+    const btn = document.getElementById('btn-demo');
+    btn.classList.add('running');
+    btn.innerHTML = '<span>⏹ HENTIKAN DEMO</span>';
+
+    // Reset awal
+    clearTimer();
+    state.torTripped = false;
+    state.mcbPwr = false;
+    state.mcbCtrl = false;
+    state.km1 = false;
+    state.km2 = false;
+    state.km3 = false;
+    updateSimulationUI();
+
+    const sched = (ms, fn) => {
+      const id = setTimeout(() => {
+        if (!state.demoRunning) return;
+        fn();
+      }, ms);
+      state.demoTimers.push(id);
+    };
+
+    sched(500, () => { state.mcbPwr = true; updateSimulationUI(); });
+    sched(1200, () => { state.mcbCtrl = true; updateSimulationUI(); });
+    sched(2100, () => { pressStart(); });
+
+    if (state.activeTab === 'manual') {
+      sched(5200, () => { pressDelta(); });
+      sched(9500, () => { pressStop(); });
+      sched(11000, () => { stopDemo(); });
+    } else if (state.activeTab === 'auto') {
+      const waitDeltaMs = 2100 + (state.timerSet * 1000) + 3800;
+      sched(waitDeltaMs, () => { pressStop(); });
+      sched(waitDeltaMs + 1500, () => { stopDemo(); });
+    } else {
+      sched(6500, () => { pressStop(); });
+      sched(8000, () => { stopDemo(); });
+    }
+  }
+
+  // =========================================================================
+  // UPDATE UI, TOMBOL, LAMPU, MOTOR & SVG REAL-TIME
+  // =========================================================================
+  function updateSimulationUI() {
+    const btnPwr = document.getElementById('btn-mcb-pwr');
+    const btnCtrl = document.getElementById('btn-mcb-ctrl');
+    const btnStart = document.getElementById('btn-start');
+    const btnDelta = document.getElementById('btn-delta');
+    const btnTrip = document.getElementById('btn-trip');
+
+    btnPwr.className = 'btn ' + (state.mcbPwr ? 'btn-mcb-on' : 'btn-mcb-off');
+    btnPwr.innerHTML = `<span>⚡ MCB Daya: ${state.mcbPwr ? 'ON' : 'OFF'}</span>`;
+
+    btnCtrl.className = 'btn ' + (state.mcbCtrl ? 'btn-mcb-on' : 'btn-mcb-off');
+    btnCtrl.innerHTML = `<span>🔌 MCB Kontrol: ${state.mcbCtrl ? 'ON' : 'OFF'}</span>`;
+
+    btnStart.disabled = !state.mcbCtrl || state.torTripped;
+    btnDelta.disabled = !state.mcbCtrl || state.torTripped || !state.km1 || !state.km2;
+
+    btnTrip.className = 'btn btn-trip' + (state.torTripped ? ' tripped' : '');
+    btnTrip.innerHTML = `<span>${state.torTripped ? '🔄 Reset TOR Trip' : '⚠ Simulasi TOR Trip'}</span>`;
+
+    // Lampu Indikator Panel
     const lampRun = document.getElementById('lamp-run');
     const lampStar = document.getElementById('lamp-star');
     const lampDelta = document.getElementById('lamp-delta');
     const lampTrip = document.getElementById('lamp-trip');
 
-    lampRun.className = 'lamp-bulb' + (state.mcbOn && state.km1 ? ' on-green' : '');
+    lampRun.className = 'lamp-bulb' + (state.mcbCtrl && state.km1 ? ' on-green' : '');
     if (state.activeTab === 'dol3') {
-      lampStar.className = 'lamp-bulb' + (state.mcbOn && !state.km1 && !state.torTripped ? ' on-amber' : '');
+      lampStar.className = 'lamp-bulb' + (state.mcbCtrl && !state.km1 && !state.torTripped ? ' on-amber' : '');
     } else {
-      lampStar.className = 'lamp-bulb' + (state.mcbOn && state.km2 ? ' on-amber' : '');
+      lampStar.className = 'lamp-bulb' + (state.mcbCtrl && state.km2 ? ' on-amber' : '');
     }
-    lampDelta.className = 'lamp-bulb' + (state.mcbOn && state.km3 ? ' on-blue' : '');
-    lampTrip.className = 'lamp-bulb' + (state.mcbOn && state.torTripped ? ' on-red' : '');
-<!-- ... existing code ... -->
+    lampDelta.className = 'lamp-bulb' + (state.mcbCtrl && state.km3 ? ' on-blue' : '');
+    lampTrip.className = 'lamp-bulb' + (state.mcbCtrl && state.torTripped ? ' on-red' : '');
+
+    // Status Motor & Banner Penjelasan Live
+    const housing = document.getElementById('rotor-housing');
+    const rotor = document.getElementById('rotor-shaft');
+    const statusText = document.getElementById('motor-status-text');
+    const rpmText = document.getElementById('motor-rpm-text');
+    const modeBadge = document.getElementById('mode-badge');
+    const banner = document.getElementById('live-banner');
+
+    housing.className = 'rotor-housing';
+    rotor.className = 'rotor-shaft';
+
+    const motorPowered = state.mcbPwr && state.mcbCtrl && !state.torTripped && state.km1;
+
+    if (state.torTripped) {
+      statusText.textContent = 'OVERLOAD TRIP (-FT1)';
+      statusText.style.color = '#ef4444';
+      rpmText.textContent = '0 RPM • Proteksi Aktif (95-96 Buka)';
+      modeBadge.textContent = 'FAULT / TRIP';
+      modeBadge.style.color = '#fca5a5';
+      modeBadge.style.borderColor = '#ef4444';
+      banner.innerHTML = '<strong style="color:#f87171;">GANGGUAN BEBAN LEBIH (TOR TRIP):</strong> Kontak NC 95-96 terbuka memutus seluruh rangkaian kontrol, sedangkan kontak NO 97-98 menutup menyalakan lampu merah H4 TRIP. Klik <b>Reset TOR Trip</b> untuk memulihkan.';
+    } else if (!state.mcbPwr && !state.mcbCtrl) {
+      statusText.textContent = 'PANEL MATI (ALL OFF)';
+      statusText.style.color = '#94a3b8';
+      rpmText.textContent = '0 RPM • Tegangan Terputus';
+      modeBadge.textContent = 'OFFLINE';
+      modeBadge.style.color = '#94a3b8';
+      modeBadge.style.borderColor = '#334155';
+      banner.innerHTML = '<strong>Langkah 1:</strong> Klik <b>MCB Daya</b> dan <b>MCB Kontrol</b> untuk mengalirkan sumber listrik ke panel, atau klik <b>DEMO OTOMATIS</b>.';
+    } else if (!state.mcbCtrl) {
+      statusText.textContent = 'KONTROL OFF (STANDBY)';
+      statusText.style.color = '#38bdf8';
+      rpmText.textContent = '0 RPM • Daya Ready, Kontrol OFF';
+      modeBadge.textContent = 'POWER READY';
+      modeBadge.style.color = '#7dd3fc';
+      modeBadge.style.borderColor = '#0284c7';
+      banner.innerHTML = '<strong>MCB Daya Aktif:</strong> Tegangan 3-fasa sudah siap di atas kontaktor -KM1 &amp; -KM3. Nyalakan <b>MCB Kontrol</b> untuk mengaktifkan tombol Start.';
+    } else if (!state.km1) {
+      statusText.textContent = 'STANDBY (SIAP START)';
+      statusText.style.color = '#fbbf24';
+      rpmText.textContent = '0 RPM • Kontrol 220V Aktif';
+      modeBadge.textContent = 'STANDBY';
+      modeBadge.style.color = '#fde68a';
+      modeBadge.style.borderColor = '#f59e0b';
+      banner.innerHTML = '<strong>Rangkaian Kontrol Siap:</strong> Arus standby mengalir melewati TOR (95-96) dan PB OFF (1-2). Tekan <b>PB START</b> untuk menjalankan motor.';
+    } else if (state.activeTab === 'auto' || state.activeTab === 'manual') {
+      if (state.km2) {
+        if (motorPowered) {
+          housing.classList.add('active-star');
+          rotor.classList.add('spin-star');
+        }
+        statusText.textContent = motorPowered ? 'ASUT BINTANG (STAR Y)' : 'KONTROL STAR (MCB DAYA OFF)';
+        statusText.style.color = '#f59e0b';
+        rpmText.textContent = motorPowered ? '960 RPM (33% Arus Start) • 220V/Fasa' : '0 RPM • Nyalakan MCB Daya!';
+        modeBadge.textContent = state.activeTab === 'auto'
+          ? `STAR (-KM1 + -KM2) • ${state.timerRemaining.toFixed(1)}s`
+          : 'STAR (-KM1 + -KM2)';
+        modeBadge.style.color = '#fde68a';
+        modeBadge.style.borderColor = '#f59e0b';
+        banner.innerHTML = state.activeTab === 'auto'
+          ? `<strong style="color:#fbbf24;">Mode Star (Y) Berjalan:</strong> -KM1 dan -KM2 aktif menyatukan titik bintang (1-3-5). Timer -KT1 menghitung mundur <b>${state.timerRemaining.toFixed(1)} detik</b> sebelum berpindah otomatis ke Delta.`
+          : '<strong style="color:#fbbf24;">Mode Star (Y) Manual Aktif:</strong> Motor berputar dengan arus start rendah. Setelah putaran stabil, tekan tombol <b>△ PB2 DELTA</b> untuk memutus Star dan masuk ke mode Delta.';
+      } else if (state.km3) {
+        if (motorPowered) {
+          housing.classList.add('active-full');
+          rotor.classList.add('spin-delta');
+        }
+        statusText.textContent = motorPowered ? 'PUTARAN PENUH (DELTA Δ)' : 'KONTROL DELTA (MCB DAYA OFF)';
+        statusText.style.color = '#22c55e';
+        rpmText.textContent = motorPowered ? '2.920 RPM (100% Torsi) • 380V/Kumparan' : '0 RPM • Nyalakan MCB Daya!';
+        modeBadge.textContent = 'DELTA (-KM1 + -KM3)';
+        modeBadge.style.color = '#86efac';
+        modeBadge.style.borderColor = '#22c55e';
+        banner.innerHTML = '<strong style="color:#4ade80;">Mode Delta (Δ) Penuh:</strong> -KM2 (Star) lepas dan -KM3 (Delta) menutup jumper bawah menyilang (2→6, 4→4, 6→2) sehingga tiap kumparan menerima 380V penuh.';
+      }
     } else if (state.activeTab === 'dol') {
-      rotor.classList.add('spin-delta');
-      statusText.textContent = 'MOTOR BERPUTAR (1~ DOL)';
+      if (motorPowered) {
+        housing.classList.add('active-full');
+        rotor.classList.add('spin-delta');
+      }
+      statusText.textContent = motorPowered ? 'MOTOR 1~ BERPUTAR (DOL)' : 'KONTROL AKTIF (MCB DAYA OFF)';
       statusText.style.color = '#22c55e';
-      rpmText.textContent = '1.450 RPM • Tegangan 220V (L-N)';
-      modeBadge.textContent = '-KM1 AKTIF (13-14 LOCK)';
+      rpmText.textContent = motorPowered ? '1.450 RPM • Tegangan 220V (L-N)' : '0 RPM • Nyalakan MCB Daya!';
+      modeBadge.textContent = '-KM1 LOCK (13-14)';
       modeBadge.style.color = '#86efac';
       modeBadge.style.borderColor = '#22c55e';
-      bannerMsg.innerHTML = '<strong style="color:#4ade80;">Mode 1 Phase DOL Aktif:</strong> Kontaktor -KM1 bekerja dan mengunci lewat kontak bantu 13-14. Arus mengalir melalui seri 3 kutub TOR (1-2, 3-4, 5-6) ke motor U1-U2.';
+      banner.innerHTML = '<strong style="color:#4ade80;">Mode 1 Phase DOL Aktif:</strong> -KM1 mengunci via pin 13-14. Arus mengalir melalui teknik looping seri 3 kutub TOR (1-2 → 3-4 → 5-6) agar elemen bimetal seimbang.';
     } else if (state.activeTab === 'dol3') {
-      rotor.classList.add('spin-delta');
-      statusText.textContent = 'MOTOR 3~ BERPUTAR (DOL)';
+      if (motorPowered) {
+        housing.classList.add('active-full');
+        rotor.classList.add('spin-delta');
+      }
+      statusText.textContent = motorPowered ? 'MOTOR 3~ BERPUTAR (DOL)' : 'KONTROL AKTIF (MCB DAYA OFF)';
       statusText.style.color = '#22c55e';
-      rpmText.textContent = '2.900 RPM • Tegangan 380V (R-S-T)';
-      modeBadge.textContent = '-KM1 AKTIF (3~ DIRECT)';
+      rpmText.textContent = motorPowered ? '2.900 RPM • Tegangan 380V (R-S-T)' : '0 RPM • Nyalakan MCB Daya!';
+      modeBadge.textContent = '-KM1 3~ DIRECT';
       modeBadge.style.color = '#86efac';
       modeBadge.style.borderColor = '#22c55e';
-      bannerMsg.innerHTML = '<strong style="color:#4ade80;">Mode 3 Phase DOL Aktif:</strong> Kontaktor -KM1 mengunci lewat pin 13-14 dan menyalakan lampu H1 RUN. Ketiga fasa R, S, T mengalir penuh melalui TOR menuju terminal motor U1, V1, W1.';
-    } else if (state.km2) {
-<!-- ... existing code ... -->
-    // 4. Update Animasi Rangkaian sesuai Tab Aktif
+      banner.innerHTML = '<strong style="color:#4ade80;">Mode 3 Phase DOL Aktif:</strong> -KM1 mengunci via pin 13-14, menyalakan H1 RUN dan memutus lampu kuning H2 STOP (via NC 21-22). Ketiga fasa R-S-T masuk penuh ke U1-V1-W1.';
+    }
+
+    // Update Animasi SVG Tab Aktif
     if (state.activeTab === 'auto' || state.activeTab === 'manual') {
       updateStarDeltaSVG();
     } else if (state.activeTab === 'dol') {
-      updateDOLSVG();
+      updateDOL1SVG();
     } else {
       updateDOL3SVG();
     }
   }
-<!-- ... existing code ... -->
-    setContact('dol-cc-start', state.pbStartPressed, false);
-    setContact('dol-cc-hold', k1On, false);
-    setWire('dol-c-coil', k1On, '#22c55e');
-    setCoilGlow('dol-coil-km1', k1On, '#22c55e');
+
+  // =========================================================================
+  // RENDERER SCHEMATICS & DOKUMENTASI
+  // =========================================================================
+  function renderSchematics() {
+    const container = document.getElementById('schematics-container');
+    if (state.activeTab === 'auto' || state.activeTab === 'manual') {
+      const isAuto = state.activeTab === 'auto';
+      container.innerHTML = `
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#ef4444;"></span>
+                Diagram Daya Star-Delta (Power Circuit)
+              </div>
+              <div class="schematic-sub">-KM1 (Main) • -KM2 (Star Jumper Atas 1-3-5) • -KM3 (Delta Jumper Bawah Silang)</div>
+            </div>
+            <span class="voltage-pill mono">3~ 380V / 50Hz</span>
+          </div>
+          <div class="blueprint-canvas">${getStarDeltaPowerSVG()}</div>
+        </div>
+
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#f59e0b;"></span>
+                Diagram Kontrol (${isAuto ? 'Star-Delta Otomatis TDR -KT1' : 'Star-Delta Manual PB2'})
+              </div>
+              <div class="schematic-sub">${isAuto ? 'Timer 8-Pin (2-7, 1-4 NC, 1-3 NO) & Interlock Silang 21-22' : 'PB2 Ganda (1-2 NC & 3-4 NO) & Interlock Silang 21-22'}</div>
+            </div>
+            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
+          </div>
+          <div class="blueprint-canvas">${isAuto ? getStarDeltaAutoControlSVG() : getStarDeltaManualControlSVG()}</div>
+        </div>
+      `;
+    } else if (state.activeTab === 'dol') {
+      container.innerHTML = `
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#ef4444;"></span>
+                Diagram Daya 1-Fasa DOL (Direct On-Line)
+              </div>
+              <div class="schematic-sub">MCB 2P (1-2, 3-4) • Kontaktor -KM1 • Looping Seri 3 Kutub TOR -FT1</div>
+            </div>
+            <span class="voltage-pill mono">1~ 220V (L-N)</span>
+          </div>
+          <div class="blueprint-canvas">${getDOL1PowerSVG()}</div>
+        </div>
+
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#f59e0b;"></span>
+                Diagram Kontrol 1-Fasa DOL (Self-Holding)
+              </div>
+              <div class="schematic-sub">MCB 1P (1-2) • TOR (95-96 / 97-98) • PB OFF (1-2) • PB START (3-4) • Pengunci (13-14)</div>
+            </div>
+            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
+          </div>
+          <div class="blueprint-canvas">${getDOL1ControlSVG()}</div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#ef4444;"></span>
+                Diagram Daya 3-Fasa DOL (Direct On-Line)
+              </div>
+              <div class="schematic-sub">MCB 3P (1-3-5 / 2-4-6) • Kontaktor -KM1 • TOR -FT1 Langsung ke U1, V1, W1</div>
+            </div>
+            <span class="voltage-pill mono">3~ 380V / 50Hz</span>
+          </div>
+          <div class="blueprint-canvas">${getDOL3PowerSVG()}</div>
+        </div>
+
+        <div class="schematic-card">
+          <div class="schematic-header">
+            <div>
+              <div class="schematic-title">
+                <span class="dot-indicator" style="background:#f59e0b;"></span>
+                Diagram Kontrol 3-Fasa DOL (Self-Holding + H2 Stop)
+              </div>
+              <div class="schematic-sub">TOR (95-96 / 97-98) • PB OFF (1-2) • PB START (3-4) • Pengunci (13-14) • NC (21-22) H2 STOP</div>
+            </div>
+            <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
+          </div>
+          <div class="blueprint-canvas">${getDOL3ControlSVG()}</div>
+        </div>
+      `;
+    }
   }
 
-  function updateDOL3SVG() {
-    const pwrOn = state.mcbOn;
-    const ctrlLive = state.mcbOn && !state.torTripped;
-    const k1On = ctrlLive && state.km1;
-    const afterStop = ctrlLive && !state.pbStopPressed;
-    const standbyOn = afterStop && !k1On;
+  // =========================================================================
+  // 1 & 2. SVG DIAGRAM DAYA STAR-DELTA (-KM1 MAIN, -KM2 STAR, -KM3 DELTA)
+  // =========================================================================
+  function getStarDeltaPowerSVG() {
+    return `
+    <svg viewBox="0 0 600 560" style="max-width:600px;">
+      <!-- Sumber Utama R, S, T -->
+      <text x="90" y="20" fill="#ef4444" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L1 (R)</text>
+      <text x="145" y="20" fill="#eab308" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L2 (S)</text>
+      <text x="200" y="20" fill="#3b82f6" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L3 (T)</text>
 
-    // Power 3 Phase (R, S, T)
-    setWire('d3-src-r', true, '#ef4444');
-    setWire('d3-src-s', true, '#facc15');
-    setWire('d3-src-t', true, '#38bdf8');
+      <line id="sd-src-r" x1="90" y1="28" x2="90" y2="62" stroke="#ef4444" stroke-width="2.8"/>
+      <line id="sd-src-s" x1="145" y1="28" x2="145" y2="62" stroke="#eab308" stroke-width="2.8"/>
+      <line id="sd-src-t" x1="200" y1="28" x2="200" y2="62" stroke="#3b82f6" stroke-width="2.8"/>
 
-    setContact('d3-mcb-r', pwrOn);
-    setContact('d3-mcb-s', pwrOn);
-    setContact('d3-mcb-t', pwrOn);
+      ${pinTag(90, 52, '1', '#f87171')}
+      ${pinTag(145, 52, '3', '#facc15')}
+      ${pinTag(200, 52, '5', '#60a5fa')}
 
-    setWire('d3-mcb-out-r', pwrOn, '#ef4444');
-    setWire('d3-mcb-out-s', pwrOn, '#facc15');
-    setWire('d3-mcb-out-t', pwrOn, '#38bdf8');
+      <!-- MCB 3 Phase -->
+      <g onclick="toggleMCBPwr()" style="cursor:pointer;">
+        <rect x="65" y="62" width="160" height="36" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
+        <text x="14" y="84" fill="#94a3b8" font-size="10.5" font-weight="bold" font-family="monospace">MCB 3P</text>
+        <line id="sd-mcb-r" class="contact-blade" x1="90" y1="92" x2="90" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
+        <line id="sd-mcb-s" class="contact-blade" x1="145" y1="92" x2="145" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
+        <line id="sd-mcb-t" class="contact-blade" x1="200" y1="92" x2="200" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
+      </g>
 
-    setContact('d3-km1-r', k1On);
-    setContact('d3-km1-s', k1On);
-    setContact('d3-km1-t', k1On);
+      ${pinTag(90, 109, '2', '#f87171')}
+      ${pinTag(145, 109, '4', '#facc15')}
+      ${pinTag(200, 109, '6', '#60a5fa')}
 
-    setWire('d3-km1-tor-r', k1On, '#ef4444');
-    setWire('d3-km1-tor-s', k1On, '#facc15');
-    setWire('d3-km1-tor-t', k1On, '#38bdf8');
+      <!-- Busbar Utama & Percabangan ke -KM3 (Delta Atas 1, 3, 5) -->
+      <line id="sd-bus-r1" x1="90" y1="98" x2="90" y2="210" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-bus-s1" x1="145" y1="98" x2="145" y2="210" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-bus-t1" x1="200" y1="98" x2="200" y2="210" stroke="#25334d" stroke-width="2.8"/>
 
-    setWire('d3-tor-u1', k1On, '#ef4444');
-    setWire('d3-tor-v1', k1On, '#facc15');
-    setWire('d3-tor-w1', k1On, '#38bdf8');
+      <polyline id="sd-bus-r3" points="90,126 455,126 455,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sd-bus-s3" points="145,142 500,142 500,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sd-bus-t3" points="200,158 545,158 545,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
 
-    // Control 1 Phase (220V L-N)
-    setWire('d3-c-src', true, '#f97316');
-    setContact('d3-cc-mcb', pwrOn);
-    setWire('d3-c-mcb', pwrOn, '#f97316');
+      <!-- ==================== 1. KONTAKTOR MAIN (-KM1) ==================== -->
+      ${pinTag(90, 198, '1/L1', '#38bdf8')}
+      ${pinTag(145, 198, '3/L2', '#38bdf8')}
+      ${pinTag(200, 198, '5/L3', '#38bdf8')}
 
-    setContact('d3-cc-tor-nc', !state.torTripped, true);
-    setContact('d3-cc-tor-no', state.torTripped, false);
-    setWire('d3-c-trip', pwrOn && state.torTripped, '#ef4444');
-    setCoilGlow('d3-lamp-trip', pwrOn && state.torTripped, '#ef4444');
+      <rect x="65" y="210" width="160" height="40" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="16" y="234" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
+      <text x="16" y="246" fill="#64748b" font-size="8.5" font-family="monospace">(Main)</text>
+      <line id="sd-km1-r" class="contact-blade" x1="90" y1="244" x2="90" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km1-s" class="contact-blade" x1="145" y1="244" x2="145" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km1-t" class="contact-blade" x1="200" y1="244" x2="200" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
 
-    setWire('d3-c-tor', ctrlLive, '#f97316');
-    setContact('d3-cc-stop', !state.pbStopPressed, true);
+      ${pinTag(90, 261, '2/T1', '#38bdf8')}
+      ${pinTag(145, 261, '4/T2', '#38bdf8')}
+      ${pinTag(200, 261, '6/T3', '#38bdf8')}
 
-    setWire('d3-c-bus', afterStop, '#f97316');
+      <line id="sd-km1-tor-r" x1="90" y1="250" x2="90" y2="305" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-km1-tor-s" x1="145" y1="250" x2="145" y2="305" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-km1-tor-t" x1="200" y1="250" x2="200" y2="305" stroke="#25334d" stroke-width="2.8"/>
 
-    // Cabang Standby / Stop (NC 21-22 -> H2 STOP)
-    setContact('d3-cc-km1-nc', !k1On, true);
-    setWire('d3-c-stop-lamp', standbyOn, '#f59e0b');
-    setCoilGlow('d3-lamp-stop', standbyOn, '#f59e0b');
+      <!-- TOR (-FT1) -->
+      ${pinTag(90, 294, '1/L1', '#fbbf24')}
+      ${pinTag(145, 294, '3/L2', '#fbbf24')}
+      ${pinTag(200, 294, '5/L3', '#fbbf24')}
 
-    // Cabang Start / Run (PB START 3-4 + Hold 13-14 -> Koil -KM1 & H1 RUN)
-    setContact('d3-cc-start', state.pbStartPressed, false);
-    setContact('d3-cc-hold', k1On, false);
-    setWire('d3-c-coil', k1On, '#22c55e');
-    setCoilGlow('d3-coil-km1', k1On, '#22c55e');
-    setCoilGlow('d3-lamp-run', k1On, '#22c55e');
-  }
-<!-- ... existing code ... -->
-      <!-- Rel Netral Bawah -->
-      <line x1="75" y1="525" x2="405" y2="525" stroke="#38bdf8" stroke-width="3"/>
-      <text x="45" y="529" fill="#38bdf8" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <rect x="65" y="305" width="160" height="36" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="16" y="327" fill="#fbbf24" font-size="10.5" font-weight="bold" font-family="monospace">-FT1</text>
+      <polyline points="86,312 94,319 86,326 90,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+      <polyline points="141,312 149,319 141,326 145,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+      <polyline points="196,312 204,319 196,326 200,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+
+      ${pinTag(90, 352, '2/T1', '#fbbf24')}
+      ${pinTag(145, 352, '4/T2', '#fbbf24')}
+      ${pinTag(200, 352, '6/T3', '#fbbf24')}
+
+      <!-- Ke Terminal Motor U1, V1, W1 -->
+      <line id="sd-u1" x1="90" y1="341" x2="90" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-v1" x1="145" y1="341" x2="145" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-w1" x1="200" y1="341" x2="200" y2="448" stroke="#25334d" stroke-width="2.8"/>
+
+      <!-- ==================== 2. KONTAKTOR STAR (-KM2) ==================== -->
+      <!-- Jumper Titik Bintang di Atas Pin 1, 3, 5 -->
+      <polyline id="sd-star-top-jump" points="285,210 285,180 375,180 375,210" fill="none" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-star-top-mid" x1="330" y1="180" x2="330" y2="210" stroke="#25334d" stroke-width="2.8"/>
+      <text x="330" y="172" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">Jumper Star (Y)</text>
+
+      ${pinTag(285, 198, '1', '#f59e0b')}
+      ${pinTag(330, 198, '3', '#f59e0b')}
+      ${pinTag(375, 198, '5', '#f59e0b')}
+
+      <rect x="262" y="210" width="136" height="40" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="330" y="264" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2 (Star)</text>
+      <line id="sd-km2-1" class="contact-blade" x1="285" y1="244" x2="285" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km2-2" class="contact-blade" x1="330" y1="244" x2="330" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km2-3" class="contact-blade" x1="375" y1="244" x2="375" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+
+      ${pinTag(285, 250, '2', '#f59e0b')}
+      ${pinTag(330, 250, '4', '#f59e0b')}
+      ${pinTag(375, 250, '6', '#f59e0b')}
+
+      <!-- Jalur Lurus dari Bawah -KM2 (2, 4, 6) ke Terminal Motor W2, U2, V2 -->
+      <line id="sd-w2" x1="285" y1="250" x2="285" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-u2" x1="330" y1="250" x2="330" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-v2" x1="375" y1="250" x2="375" y2="448" stroke="#25334d" stroke-width="2.8"/>
+
+      <!-- ==================== 3. KONTAKTOR DELTA (-KM3) ==================== -->
+      ${pinTag(455, 198, '1', '#f87171')}
+      ${pinTag(500, 198, '3', '#facc15')}
+      ${pinTag(545, 198, '5', '#60a5fa')}
+
+      <rect x="432" y="210" width="136" height="40" rx="6" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="500" y="264" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3 (Delta)</text>
+      <line id="sd-km3-1" class="contact-blade" x1="455" y1="244" x2="455" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km3-2" class="contact-blade" x1="500" y1="244" x2="500" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <line id="sd-km3-3" class="contact-blade" x1="545" y1="244" x2="545" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+
+      ${pinTag(455, 250, '2', '#f87171')}
+      ${pinTag(500, 250, '4', '#facc15')}
+      ${pinTag(545, 250, '6', '#60a5fa')}
+
+      <!-- Jumper Bawah Menyilang (-KM3 ke jalur -KM2): 2->6(V2), 4->4(U2), 6->2(W2) -->
+      <polyline id="sd-jump-2to6" points="455,250 455,310 375,310" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sd-jump-4to4" points="500,250 500,345 330,345" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sd-jump-6to2" points="545,250 545,380 285,380" fill="none" stroke="#25334d" stroke-width="2.5"/>
+
+      <circle cx="375" cy="310" r="3.5" fill="#ef4444"/>
+      <circle cx="330" cy="345" r="3.5" fill="#eab308"/>
+      <circle cx="285" cy="380" r="3.5" fill="#3b82f6"/>
+
+      <text x="488" y="398" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">Jumper Silang: 2→6 | 4→4 | 6→2</text>
+
+      <!-- TERMINAL MOTOR 3 FASA (6 TERMINAL) -->
+      <rect x="55" y="448" width="365" height="90" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
+
+      <circle cx="90" cy="453" r="4.5" fill="#ef4444"/>
+      <text x="90" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+
+      <circle cx="145" cy="453" r="4.5" fill="#eab308"/>
+      <text x="145" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
+
+      <circle cx="200" cy="453" r="4.5" fill="#3b82f6"/>
+      <text x="200" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
+
+      <circle cx="285" cy="453" r="4.5" fill="#3b82f6"/>
+      <text x="285" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">W2</text>
+
+      <circle cx="330" cy="453" r="4.5" fill="#eab308"/>
+      <text x="330" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U2</text>
+
+      <circle cx="375" cy="453" r="4.5" fill="#ef4444"/>
+      <text x="375" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">V2</text>
+
+      <!-- Garis Kumparan Internal Motor -->
+      <line x1="90" y1="478" x2="330" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <line x1="145" y1="478" x2="375" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <line x1="200" y1="478" x2="285" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+      <text x="237" y="522" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 3~ (380V / 660V)</text>
     </svg>
     `;
   }
 
   // =========================================================================
-  // GENERATOR SVG: 5. DIAGRAM DAYA & KONTROL 3 PHASE DOL
+  // 1. SVG DIAGRAM KONTROL STAR-DELTA OTOMATIS (TIMER 8-PIN -KT1)
+  // =========================================================================
+  function getStarDeltaAutoControlSVG() {
+    return `
+    <svg viewBox="0 0 580 560" style="max-width:580px;">
+      <text x="38" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
+      <line id="sda-src" x1="90" y1="28" x2="90" y2="55" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(72, 48, '1', '#f97316')}
+
+      <!-- MCB 1P Kontrol -->
+      <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
+        <rect x="74" y="55" width="32" height="28" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
+        <line id="sda-c-mcb" class="contact-blade" x1="90" y1="79" x2="90" y2="59" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="112" y="73" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">MCB 1P</text>
+      </g>
+      ${pinTag(72, 92, '2', '#f97316')}
+      <line id="sda-w-mcb" x1="90" y1="83" x2="90" y2="118" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- TOR NC (95-96) & NO (97-98) -->
+      ${pinTag(70, 111, '95', '#fbbf24')}
+      <rect x="74" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <line id="sda-c-tor-nc" class="contact-blade" x1="90" y1="142" x2="90" y2="122" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="112" y="136" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
+      ${pinTag(70, 155, '96', '#fbbf24')}
+
+      <!-- Cabang Trip H4 (97-98) -->
+      <polyline points="90,102 520,102 520,118" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(500, 111, '97', '#ef4444')}
+      <rect x="504" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+      <line id="sda-c-tor-no" class="contact-blade" x1="520" y1="142" x2="520" y2="122" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="540" y="136" fill="#ef4444" font-size="8.5" font-family="monospace">FT1(NO)</text>
+      ${pinTag(500, 155, '98', '#ef4444')}
+
+      <line id="sda-w-trip" x1="520" y1="146" x2="520" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(500, 428, 'X1', '#ef4444')}
+      <circle id="sda-lamp-trip" cx="520" cy="454" r="15" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
+      <text x="520" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
+      ${pinTag(500, 480, 'X2', '#06b6d4')}
+      <line x1="520" y1="469" x2="520" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- PB OFF (1-2) -->
+      <line id="sda-w-tor" x1="90" y1="146" x2="90" y2="182" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(72, 175, '1', '#f87171')}
+      <g onclick="pressStop()" style="cursor:pointer;">
+        <rect x="74" y="182" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+        <line id="sda-c-stop" class="contact-blade" x1="90" y1="206" x2="90" y2="186" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="112" y="200" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">PB OFF</text>
+      </g>
+      ${pinTag(72, 219, '2', '#f87171')}
+
+      <!-- Busbar Kontrol Setelah PB OFF -->
+      <line id="sda-w-bus" x1="90" y1="210" x2="90" y2="255" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="90,235 260,235 260,255" fill="none" stroke="#334155" stroke-width="2"/>
+
+      <!-- PB START (3-4) -->
+      ${pinTag(72, 248, '3', '#4ade80')}
+      <g onclick="pressStart()" style="cursor:pointer;">
+        <rect x="74" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+        <line id="sda-c-start" class="contact-blade" x1="90" y1="279" x2="90" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="112" y="273" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB START</text>
+      </g>
+      ${pinTag(72, 292, '4', '#4ade80')}
+
+      <!-- Pengunci -KM1 (13-14 NO) -->
+      <line x1="180" y1="235" x2="180" y2="255" stroke="#334155" stroke-width="2"/>
+      ${pinTag(162, 248, '13', '#38bdf8')}
+      <rect x="164" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="sda-c-hold" class="contact-blade" x1="180" y1="279" x2="180" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="201" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(162, 292, '14', '#38bdf8')}
+      <polyline points="180,283 180,305 90,305" fill="none" stroke="#334155" stroke-width="2"/>
+
+      <!-- Koil -KM1 & Lampu H1 RUN -->
+      <line id="sda-w-km1" x1="90" y1="283" x2="90" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="90,395 162,395 162,439" fill="none" stroke="#334155" stroke-width="2"/>
+
+      ${pinTag(70, 428, 'A1', '#22c55e')}
+      <rect id="sda-coil-km1" x="65" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="90" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(70, 480, 'A2', '#06b6d4')}
+      <line x1="90" y1="470" x2="90" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      ${pinTag(143, 428, 'X1', '#22c55e')}
+      <circle id="sda-lamp-run" cx="162" cy="454" r="15" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="162" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
+      ${pinTag(143, 480, 'X2', '#06b6d4')}
+      <line x1="162" y1="469" x2="162" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Kontak Bantu -KM1 (43-44 NO) untuk Suplai Timer & Star/Delta -->
+      ${pinTag(242, 248, '43', '#38bdf8')}
+      <rect x="244" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="sda-c-aux44" class="contact-blade" x1="260" y1="279" x2="260" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="281" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(242, 292, '44', '#38bdf8')}
+
+      <!-- Busbar Timer (-KT1) -->
+      <line id="sda-w-aux44" x1="260" y1="283" x2="260" y2="315" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sda-w-tdr-bus" points="260,305 435,305" fill="none" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Koil Timer -KT1 (Pin 7 & 2) -->
+      ${pinTag(242, 428, '7', '#a78bfa')}
+      <rect id="sda-coil-kt1" x="235" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="260" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KT1</text>
+      ${pinTag(242, 480, '2', '#06b6d4')}
+      <line id="sda-w-kt1" x1="260" y1="305" x2="260" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      <line x1="260" y1="470" x2="260" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Cabang Star (-KM2): Timer NC (1-4) -> Interlock -KM3 NC (21-22) -> Koil -KM2 & H2 -->
+      <line x1="345" y1="305" x2="345" y2="322" stroke="#334155" stroke-width="2"/>
+      ${pinTag(327, 316, '1', '#f59e0b')}
+      <rect x="329" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#a78bfa" stroke-width="1.5"/>
+      <line id="sda-c-kt1-nc" class="contact-blade" x1="345" y1="346" x2="345" y2="326" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="365" y="340" fill="#c4b5fd" font-size="8.5" font-family="monospace">KT1(NC)</text>
+      ${pinTag(327, 358, '4', '#f59e0b')}
+
+      <line id="sda-w-star1" x1="345" y1="350" x2="345" y2="372" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(326, 366, '21', '#4ade80')}
+      <rect x="329" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+      <line id="sda-c-km3-nc" class="contact-blade" x1="345" y1="396" x2="345" y2="376" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="365" y="390" fill="#4ade80" font-size="8.5" font-family="monospace">KM3(NC)</text>
+      ${pinTag(326, 408, '22', '#4ade80')}
+
+      <line id="sda-w-star2" x1="345" y1="400" x2="345" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(325, 428, 'A1', '#f59e0b')}
+      <rect id="sda-coil-km2" x="320" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="345" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
+      ${pinTag(325, 480, 'A2', '#06b6d4')}
+      <line x1="345" y1="470" x2="345" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Lampu H2 STAR -->
+      <polyline points="345,418 392,418 392,442" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <circle id="sda-lamp-star" cx="392" cy="454" r="12" fill="#111a2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="392" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
+      <line x1="392" y1="466" x2="392" y2="525" stroke="#25334d" stroke-width="1.8"/>
+
+      <!-- Cabang Delta (-KM3): Timer NO (1-3) -> Interlock -KM2 NC (21-22) -> Koil -KM3 & H3 -->
+      <line x1="435" y1="305" x2="435" y2="322" stroke="#334155" stroke-width="2"/>
+      ${pinTag(417, 316, '1', '#38bdf8')}
+      <rect x="419" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#a78bfa" stroke-width="1.5"/>
+      <line id="sda-c-kt1-no" class="contact-blade" x1="435" y1="346" x2="435" y2="326" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="455" y="340" fill="#c4b5fd" font-size="8.5" font-family="monospace">KT1(NO)</text>
+      ${pinTag(417, 358, '3', '#38bdf8')}
+
+      <line id="sda-w-delta1" x1="435" y1="350" x2="435" y2="372" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(416, 366, '21', '#f59e0b')}
+      <rect x="419" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <line id="sda-c-km2-nc" class="contact-blade" x1="435" y1="396" x2="435" y2="376" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="455" y="390" fill="#fbbf24" font-size="8.5" font-family="monospace">KM2(NC)</text>
+      ${pinTag(416, 408, '22', '#f59e0b')}
+
+      <line id="sda-w-delta2" x1="435" y1="400" x2="435" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(415, 428, 'A1', '#38bdf8')}
+      <rect id="sda-coil-km3" x="410" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="435" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
+      ${pinTag(415, 480, 'A2', '#06b6d4')}
+      <line x1="435" y1="470" x2="435" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Lampu H3 DELTA -->
+      <polyline points="435,418 480,418 480,442" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <circle id="sda-lamp-delta" cx="480" cy="454" r="12" fill="#111a2e" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="480" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
+      <line x1="480" y1="466" x2="480" y2="525" stroke="#25334d" stroke-width="1.8"/>
+
+      <!-- Rel Netral Bawah -->
+      <line x1="55" y1="525" x2="545" y2="525" stroke="#06b6d4" stroke-width="3"/>
+      <text x="32" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+    </svg>
+    `;
+  }
+
+  // =========================================================================
+  // 2. SVG DIAGRAM KONTROL STAR-DELTA MANUAL (TOMBOL PB2 GANDA)
+  // =========================================================================
+  function getStarDeltaManualControlSVG() {
+    return `
+    <svg viewBox="0 0 580 560" style="max-width:580px;">
+      <text x="38" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
+      <line id="sdm-src" x1="90" y1="28" x2="90" y2="55" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(72, 48, '1', '#f97316')}
+
+      <!-- MCB 1P -->
+      <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
+        <rect x="74" y="55" width="32" height="28" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
+        <line id="sdm-c-mcb" class="contact-blade" x1="90" y1="79" x2="90" y2="59" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="112" y="73" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">MCB 1P</text>
+      </g>
+      ${pinTag(72, 92, '2', '#f97316')}
+      <line id="sdm-w-mcb" x1="90" y1="83" x2="90" y2="118" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- TOR NC (95-96) & NO (97-98) -->
+      ${pinTag(70, 111, '95', '#fbbf24')}
+      <rect x="74" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <line id="sdm-c-tor-nc" class="contact-blade" x1="90" y1="142" x2="90" y2="122" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="112" y="136" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
+      ${pinTag(70, 155, '96', '#fbbf24')}
+
+      <!-- Cabang Trip H4 (97-98) -->
+      <polyline points="90,102 520,102 520,118" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(500, 111, '97', '#ef4444')}
+      <rect x="504" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+      <line id="sdm-c-tor-no" class="contact-blade" x1="520" y1="142" x2="520" y2="122" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="540" y="136" fill="#ef4444" font-size="8.5" font-family="monospace">FT1(NO)</text>
+      ${pinTag(500, 155, '98', '#ef4444')}
+
+      <line id="sdm-w-trip" x1="520" y1="146" x2="520" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      <circle id="sdm-lamp-trip" cx="520" cy="454" r="15" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
+      <text x="520" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
+      <line x1="520" y1="469" x2="520" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- PB OFF (1-2) -->
+      <line id="sdm-w-tor" x1="90" y1="146" x2="90" y2="182" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(72, 175, '1', '#f87171')}
+      <g onclick="pressStop()" style="cursor:pointer;">
+        <rect x="74" y="182" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+        <line id="sdm-c-stop" class="contact-blade" x1="90" y1="206" x2="90" y2="186" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="112" y="200" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">PB OFF</text>
+      </g>
+      ${pinTag(72, 219, '2', '#f87171')}
+
+      <!-- Busbar Kontrol Setelah PB OFF -->
+      <line id="sdm-w-bus" x1="90" y1="210" x2="90" y2="255" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="90,235 425,235 425,255" fill="none" stroke="#334155" stroke-width="2"/>
+
+      <!-- PB1 START (3-4) -->
+      ${pinTag(72, 248, '3', '#4ade80')}
+      <g onclick="pressStart()" style="cursor:pointer;">
+        <rect x="74" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+        <line id="sdm-c-start" class="contact-blade" x1="90" y1="279" x2="90" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="112" y="273" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB1 START</text>
+      </g>
+      ${pinTag(72, 292, '4', '#4ade80')}
+
+      <!-- Pengunci -KM1 (13-14 NO) -->
+      <line x1="185" y1="235" x2="185" y2="255" stroke="#334155" stroke-width="2"/>
+      ${pinTag(167, 248, '13', '#38bdf8')}
+      <rect x="169" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="sdm-c-hold1" class="contact-blade" x1="185" y1="279" x2="185" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="206" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(167, 292, '14', '#38bdf8')}
+      <polyline points="185,283 185,305 90,305" fill="none" stroke="#334155" stroke-width="2"/>
+
+      <!-- Koil -KM1 & H1 RUN -->
+      <line id="sdm-w-km1" x1="90" y1="283" x2="90" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="90,395 162,395 162,439" fill="none" stroke="#334155" stroke-width="2"/>
+
+      ${pinTag(70, 428, 'A1', '#22c55e')}
+      <rect id="sdm-coil-km1" x="65" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="90" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(70, 480, 'A2', '#06b6d4')}
+      <line x1="90" y1="470" x2="90" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <circle id="sdm-lamp-run" cx="162" cy="454" r="15" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="162" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
+      <line x1="162" y1="469" x2="162" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Cabang Star (-KM2): dari jalur -KM1 -> PB2 DELTA (1-2 NC) -> Interlock -KM3 (21-22 NC) -> Koil -KM2 -->
+      <polyline id="sdm-w-star-branch" points="185,305 275,305 275,322" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(256, 316, '1', '#f59e0b')}
+      <g onclick="pressDelta()" style="cursor:pointer;">
+        <rect x="259" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+        <line id="sdm-c-pb2-nc" class="contact-blade" x1="275" y1="346" x2="275" y2="326" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="295" y="340" fill="#7dd3fc" font-size="8.5" font-family="monospace">PB2(NC)</text>
+      </g>
+      ${pinTag(256, 358, '2', '#f59e0b')}
+
+      <line id="sdm-w-star1" x1="275" y1="350" x2="275" y2="372" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(255, 366, '21', '#4ade80')}
+      <rect x="259" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+      <line id="sdm-c-km3-nc" class="contact-blade" x1="275" y1="396" x2="275" y2="376" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="295" y="390" fill="#4ade80" font-size="8.5" font-family="monospace">KM3(NC)</text>
+      ${pinTag(255, 408, '22', '#4ade80')}
+
+      <line id="sdm-w-star2" x1="275" y1="400" x2="275" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(255, 428, 'A1', '#f59e0b')}
+      <rect id="sdm-coil-km2" x="250" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="275" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
+      ${pinTag(255, 480, 'A2', '#06b6d4')}
+      <line x1="275" y1="470" x2="275" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <circle id="sdm-lamp-star" cx="326" cy="454" r="12" fill="#111a2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="326" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
+      <line x1="326" y1="466" x2="326" y2="525" stroke="#25334d" stroke-width="1.8"/>
+
+      <!-- Cabang Delta (-KM3): PB2 DELTA (3-4 NO) paralel Pengunci -KM3 (13-14 NO) -> Interlock -KM2 (21-22 NC) -> Koil -KM3 -->
+      ${pinTag(372, 248, '3', '#38bdf8')}
+      <g onclick="pressDelta()" style="cursor:pointer;">
+        <rect x="374" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+        <line id="sdm-c-pb2-no" class="contact-blade" x1="390" y1="279" x2="390" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="368" y="297" fill="#7dd3fc" font-size="8.5" font-family="monospace">PB2(NO)</text>
+      </g>
+      ${pinTag(372, 292, '4', '#38bdf8')}
+
+      <!-- Pengunci -KM3 (13-14 NO) -->
+      ${pinTag(443, 248, '13', '#38bdf8')}
+      <rect x="409" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="sdm-c-hold3" class="contact-blade" x1="425" y1="279" x2="425" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="446" y="273" fill="#38bdf8" font-size="8.5" font-family="monospace">-KM3</text>
+      ${pinTag(443, 292, '14', '#38bdf8')}
+
+      <polyline points="390,283 390,305 425,305 425,283" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="sdm-w-delta1" x1="410" y1="305" x2="410" y2="372" stroke="#25334d" stroke-width="2.5"/>
+
+      ${pinTag(390, 366, '21', '#f59e0b')}
+      <rect x="394" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <line id="sdm-c-km2-nc" class="contact-blade" x1="410" y1="396" x2="410" y2="376" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="430" y="390" fill="#fbbf24" font-size="8.5" font-family="monospace">KM2(NC)</text>
+      ${pinTag(390, 408, '22', '#f59e0b')}
+
+      <line id="sdm-w-delta2" x1="410" y1="400" x2="410" y2="438" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(390, 428, 'A1', '#38bdf8')}
+      <rect id="sdm-coil-km3" x="385" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="410" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
+      ${pinTag(390, 480, 'A2', '#06b6d4')}
+      <line x1="410" y1="470" x2="410" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <circle id="sdm-lamp-delta" cx="462" cy="454" r="12" fill="#111a2e" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="462" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
+      <line x1="462" y1="466" x2="462" y2="525" stroke="#25334d" stroke-width="1.8"/>
+
+      <!-- Rel Netral Bawah -->
+      <line x1="55" y1="525" x2="545" y2="525" stroke="#06b6d4" stroke-width="3"/>
+      <text x="32" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+    </svg>
+    `;
+  }
+
+  // =========================================================================
+  // 3. SVG DIAGRAM DAYA & KONTROL 1 PHASE DOL (LOOPING SERI 3 KUTUB TOR)
+  // =========================================================================
+  function getDOL1PowerSVG() {
+    return `
+    <svg viewBox="0 0 480 560" style="max-width:480px;">
+      <text x="155" y="22" fill="#ef4444" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L (FASA 220V)</text>
+      <text x="275" y="22" fill="#06b6d4" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">N (NETRAL)</text>
+
+      <line id="d1-src-l" x1="155" y1="30" x2="155" y2="75" stroke="#ef4444" stroke-width="3"/>
+      <line id="d1-src-n" x1="275" y1="30" x2="275" y2="75" stroke="#06b6d4" stroke-width="3"/>
+
+      ${pinTag(155, 62, '1', '#f87171')}
+      ${pinTag(275, 62, '3', '#06b6d4')}
+
+      <!-- MCB 2P -->
+      <g onclick="toggleMCBPwr()" style="cursor:pointer;">
+        <rect x="120" y="75" width="190" height="40" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
+        <text x="55" y="99" fill="#94a3b8" font-size="11" font-weight="bold" font-family="monospace">MCB 2P</text>
+        <line id="d1-mcb-l" class="contact-blade" x1="155" y1="108" x2="155" y2="82" stroke="#94a3b8" stroke-width="3"/>
+        <line id="d1-mcb-n" class="contact-blade" x1="275" y1="108" x2="275" y2="82" stroke="#94a3b8" stroke-width="3"/>
+      </g>
+
+      ${pinTag(155, 127, '2', '#f87171')}
+      ${pinTag(275, 127, '4', '#06b6d4')}
+
+      <line id="d1-mcb-out-l" x1="155" y1="115" x2="155" y2="185" stroke="#25334d" stroke-width="3"/>
+      <line id="d1-mcb-out-n" x1="275" y1="115" x2="275" y2="185" stroke="#25334d" stroke-width="3"/>
+
+      <!-- Kontaktor -KM1 -->
+      ${pinTag(155, 173, '1/L1', '#38bdf8')}
+      ${pinTag(275, 173, '3/L2', '#38bdf8')}
+
+      <rect x="120" y="185" width="190" height="44" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="64" y="211" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
+      <line id="d1-km1-l" class="contact-blade" x1="155" y1="221" x2="155" y2="193" stroke="#94a3b8" stroke-width="3"/>
+      <line id="d1-km1-n" class="contact-blade" x1="275" y1="221" x2="275" y2="193" stroke="#94a3b8" stroke-width="3"/>
+
+      ${pinTag(155, 241, '2/T1', '#38bdf8')}
+      ${pinTag(275, 241, '4/T2', '#38bdf8')}
+
+      <line id="d1-km1-tor-l" x1="155" y1="229" x2="155" y2="295" stroke="#25334d" stroke-width="3"/>
+      <line id="d1-km1-tor-n" x1="275" y1="229" x2="275" y2="295" stroke="#25334d" stroke-width="3"/>
+
+      <!-- TOR 3 Kutub (Looping Seri Kutub 2 & 3 untuk Netral) -->
+      ${pinTag(155, 283, '1/L1', '#fbbf24')}
+      ${pinTag(275, 283, '3/L2', '#fbbf24')}
+      ${pinTag(365, 283, '5/L3', '#fbbf24')}
+
+      <rect x="120" y="295" width="280" height="42" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="64" y="320" fill="#fbbf24" font-size="11" font-weight="bold" font-family="monospace">-FT1</text>
+      <polyline points="150,304 160,312 150,320 155,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <polyline points="270,304 280,312 270,320 275,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <polyline points="360,304 370,312 360,320 365,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
+
+      ${pinTag(155, 349, '2/T1', '#fbbf24')}
+      ${pinTag(275, 349, '4/T2', '#fbbf24')}
+      ${pinTag(365, 349, '6/T3', '#fbbf24')}
+
+      <!-- Jalur Fasa ke U1 -->
+      <line id="d1-tor-u1" x1="155" y1="337" x2="155" y2="435" stroke="#25334d" stroke-width="3"/>
+
+      <!-- Looping Seri 4/T2 -> 5/L3 -> 6/T3 -> U2 -->
+      <polyline id="d1-tor-loop" points="275,337 275,375 320,375 320,264 365,264 365,295" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="d1-tor-u2" points="365,337 365,402 275,402 275,435" fill="none" stroke="#25334d" stroke-width="3"/>
+
+      <text x="330" y="418" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">Looping seri 3 kutub TOR</text>
+
+      <!-- Motor Induksi 1 Phase -->
+      <rect x="115" y="435" width="205" height="90" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
+      <circle cx="155" cy="440" r="4.5" fill="#ef4444"/>
+      <text x="155" y="460" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1 (L)</text>
+
+      <circle cx="275" cy="440" r="4.5" fill="#06b6d4"/>
+      <text x="275" y="460" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U2 (N)</text>
+
+      <text x="217" y="502" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 1~ (220V)</text>
+    </svg>
+    `;
+  }
+
+  function getDOL1ControlSVG() {
+    return `
+    <svg viewBox="0 0 480 560" style="max-width:480px;">
+      <text x="45" y="24" fill="#f97316" font-size="12" font-weight="bold" font-family="monospace">L (220V)</text>
+      <line id="d1-c-src" x1="115" y1="30" x2="115" y2="60" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(95, 52, '1', '#f97316')}
+
+      <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
+        <rect x="97" y="60" width="36" height="30" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
+        <line id="d1-cc-mcb" class="contact-blade" x1="115" y1="86" x2="115" y2="64" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="142" y="79" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">MCB 1P</text>
+      </g>
+      ${pinTag(95, 99, '2', '#f97316')}
+      <line id="d1-c-mcb" x1="115" y1="90" x2="115" y2="130" stroke="#25334d" stroke-width="2.5"/>
+
+      ${pinTag(93, 123, '95', '#fbbf24')}
+      <rect x="97" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
+      <line id="d1-cc-tor-nc" class="contact-blade" x1="115" y1="156" x2="115" y2="134" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="142" y="149" fill="#fbbf24" font-size="10" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
+      ${pinTag(93, 169, '96', '#fbbf24')}
+
+      <!-- Cabang Trip H4 -->
+      <polyline points="115,112 375,112 375,130" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(353, 123, '97', '#ef4444')}
+      <rect x="357" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+      <line id="d1-cc-tor-no" class="contact-blade" x1="375" y1="156" x2="375" y2="134" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="400" y="149" fill="#ef4444" font-size="9.5" font-family="monospace">FT1(NO)</text>
+      ${pinTag(353, 169, '98', '#ef4444')}
+
+      <line id="d1-c-trip" x1="375" y1="160" x2="375" y2="430" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(353, 420, 'X1', '#ef4444')}
+      <circle id="d1-lamp-trip" cx="375" cy="448" r="17" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
+      <text x="375" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
+      ${pinTag(353, 476, 'X2', '#06b6d4')}
+      <line x1="375" y1="465" x2="375" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- PB OFF -->
+      <line id="d1-c-tor" x1="115" y1="160" x2="115" y2="200" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(95, 193, '1', '#f87171')}
+      <g onclick="pressStop()" style="cursor:pointer;">
+        <rect x="97" y="200" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
+        <line id="d1-cc-stop" class="contact-blade" x1="115" y1="226" x2="115" y2="204" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="142" y="219" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">PB OFF</text>
+      </g>
+      ${pinTag(95, 239, '2', '#f87171')}
+
+      <line id="d1-c-bus" x1="115" y1="230" x2="115" y2="280" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- PB START -->
+      ${pinTag(95, 272, '3', '#4ade80')}
+      <g onclick="pressStart()" style="cursor:pointer;">
+        <rect x="97" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
+        <line id="d1-cc-start" class="contact-blade" x1="115" y1="306" x2="115" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="142" y="299" fill="#4ade80" font-size="10" font-weight="bold" font-family="monospace">PB START</text>
+      </g>
+      ${pinTag(95, 319, '4', '#4ade80')}
+
+      <!-- Pengunci -KM1 (13-14) -->
+      <polyline points="115,256 235,256 235,280" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(214, 272, '13', '#38bdf8')}
+      <rect x="217" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
+      <line id="d1-cc-hold" class="contact-blade" x1="235" y1="306" x2="235" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
+      <text x="260" y="299" fill="#38bdf8" font-size="10" font-family="monospace">-KM1</text>
+      ${pinTag(214, 319, '14', '#38bdf8')}
+      <polyline points="235,310 235,335 115,335" fill="none" stroke="#334155" stroke-width="2"/>
+
+      <!-- Koil -KM1 & Lampu H1 RUN -->
+      <line id="d1-c-coil" x1="115" y1="310" x2="115" y2="430" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="115,380 255,380 255,431" fill="none" stroke="#334155" stroke-width="2"/>
+
+      ${pinTag(93, 420, 'A1', '#22c55e')}
+      <rect id="d1-coil-km1" x="87" y="430" width="56" height="36" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
+      <text x="115" y="452" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(93, 476, 'A2', '#06b6d4')}
+      <line x1="115" y1="466" x2="115" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      ${pinTag(234, 420, 'X1', '#22c55e')}
+      <circle id="d1-lamp-run" cx="255" cy="448" r="17" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="255" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
+      ${pinTag(234, 476, 'X2', '#06b6d4')}
+      <line x1="255" y1="465" x2="255" y2="525" stroke="#25334d" stroke-width="2.5"/>
+
+      <!-- Rel Netral Bawah -->
+      <line x1="75" y1="525" x2="415" y2="525" stroke="#06b6d4" stroke-width="3"/>
+      <text x="45" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+    </svg>
+    `;
+  }
+
+  // =========================================================================
+  // 4. SVG DIAGRAM DAYA & KONTROL 3 PHASE DOL (DIRECT ON-LINE 380V)
   // =========================================================================
   function getDOL3PowerSVG() {
     return `
     <svg viewBox="0 0 480 560" style="max-width:480px;">
-      <!-- Sumber 3 Fasa R, S, T -->
       <text x="135" y="22" fill="#ef4444" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L1 (R)</text>
-      <text x="235" y="22" fill="#facc15" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L2 (S)</text>
-      <text x="335" y="22" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L3 (T)</text>
+      <text x="235" y="22" fill="#eab308" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L2 (S)</text>
+      <text x="335" y="22" fill="#3b82f6" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L3 (T)</text>
 
       <line id="d3-src-r" x1="135" y1="30" x2="135" y2="75" stroke="#ef4444" stroke-width="3"/>
-      <line id="d3-src-s" x1="235" y1="30" x2="235" y2="75" stroke="#facc15" stroke-width="3"/>
-      <line id="d3-src-t" x1="335" y1="30" x2="335" y2="75" stroke="#38bdf8" stroke-width="3"/>
+      <line id="d3-src-s" x1="235" y1="30" x2="235" y2="75" stroke="#eab308" stroke-width="3"/>
+      <line id="d3-src-t" x1="335" y1="30" x2="335" y2="75" stroke="#3b82f6" stroke-width="3"/>
 
       ${pinTag(135, 62, '1', '#f87171')}
       ${pinTag(235, 62, '3', '#facc15')}
-      ${pinTag(335, 62, '5', '#38bdf8')}
+      ${pinTag(335, 62, '5', '#60a5fa')}
 
       <!-- MCB 3 Phase -->
-      <g onclick="toggleMCB()" style="cursor:pointer;">
-        <rect x="105" y="75" width="260" height="40" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <g onclick="toggleMCBPwr()" style="cursor:pointer;">
+        <rect x="105" y="75" width="260" height="40" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
         <text x="42" y="99" fill="#94a3b8" font-size="11" font-weight="bold" font-family="monospace">MCB 3P</text>
         <line id="d3-mcb-r" class="contact-blade" x1="135" y1="108" x2="135" y2="82" stroke="#94a3b8" stroke-width="3"/>
         <line id="d3-mcb-s" class="contact-blade" x1="235" y1="108" x2="235" y2="82" stroke="#94a3b8" stroke-width="3"/>
@@ -341,18 +2150,18 @@
 
       ${pinTag(135, 127, '2', '#f87171')}
       ${pinTag(235, 127, '4', '#facc15')}
-      ${pinTag(335, 127, '6', '#38bdf8')}
+      ${pinTag(335, 127, '6', '#60a5fa')}
 
-      <line id="d3-mcb-out-r" x1="135" y1="115" x2="135" y2="185" stroke="#334155" stroke-width="3"/>
-      <line id="d3-mcb-out-s" x1="235" y1="115" x2="235" y2="185" stroke="#334155" stroke-width="3"/>
-      <line id="d3-mcb-out-t" x1="335" y1="115" x2="335" y2="185" stroke="#334155" stroke-width="3"/>
+      <line id="d3-mcb-out-r" x1="135" y1="115" x2="135" y2="185" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-mcb-out-s" x1="235" y1="115" x2="235" y2="185" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-mcb-out-t" x1="335" y1="115" x2="335" y2="185" stroke="#25334d" stroke-width="3"/>
 
       <!-- Kontaktor Utama -KM1 -->
       ${pinTag(135, 173, '1/L1', '#38bdf8')}
       ${pinTag(235, 173, '3/L2', '#38bdf8')}
       ${pinTag(335, 173, '5/L3', '#38bdf8')}
 
-      <rect x="105" y="185" width="260" height="44" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="105" y="185" width="260" height="44" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="52" y="211" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
       <line id="d3-km1-r" class="contact-blade" x1="135" y1="221" x2="135" y2="193" stroke="#94a3b8" stroke-width="3"/>
       <line id="d3-km1-s" class="contact-blade" x1="235" y1="221" x2="235" y2="193" stroke="#94a3b8" stroke-width="3"/>
@@ -362,17 +2171,17 @@
       ${pinTag(235, 241, '4/T2', '#38bdf8')}
       ${pinTag(335, 241, '6/T3', '#38bdf8')}
 
-      <line id="d3-km1-tor-r" x1="135" y1="229" x2="135" y2="295" stroke="#334155" stroke-width="3"/>
-      <line id="d3-km1-tor-s" x1="235" y1="229" x2="235" y2="295" stroke="#334155" stroke-width="3"/>
-      <line id="d3-km1-tor-t" x1="335" y1="229" x2="335" y2="295" stroke="#334155" stroke-width="3"/>
+      <line id="d3-km1-tor-r" x1="135" y1="229" x2="135" y2="295" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-km1-tor-s" x1="235" y1="229" x2="235" y2="295" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-km1-tor-t" x1="335" y1="229" x2="335" y2="295" stroke="#25334d" stroke-width="3"/>
 
       <!-- TOR 3 Kutub Langsung -->
       ${pinTag(135, 283, '1/L1', '#fbbf24')}
       ${pinTag(235, 283, '3/L2', '#fbbf24')}
       ${pinTag(335, 283, '5/L3', '#fbbf24')}
 
-      <rect x="105" y="295" width="260" height="42" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="58" y="320" fill="#fbbf24" font-size="11" font-weight="bold" font-family="monospace">TOR</text>
+      <rect x="105" y="295" width="260" height="42" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="58" y="320" fill="#fbbf24" font-size="11" font-weight="bold" font-family="monospace">-FT1</text>
       <polyline points="130,304 140,312 130,320 135,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
       <polyline points="230,304 240,312 230,320 235,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
       <polyline points="330,304 340,312 330,320 335,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
@@ -381,25 +2190,23 @@
       ${pinTag(235, 349, '4/T2', '#fbbf24')}
       ${pinTag(335, 349, '6/T3', '#fbbf24')}
 
-      <line id="d3-tor-u1" x1="135" y1="337" x2="135" y2="430" stroke="#334155" stroke-width="3"/>
-      <line id="d3-tor-v1" x1="235" y1="337" x2="235" y2="430" stroke="#334155" stroke-width="3"/>
-      <line id="d3-tor-w1" x1="335" y1="337" x2="335" y2="430" stroke="#334155" stroke-width="3"/>
+      <line id="d3-tor-u1" x1="135" y1="337" x2="135" y2="430" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-tor-v1" x1="235" y1="337" x2="235" y2="430" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-tor-w1" x1="335" y1="337" x2="335" y2="430" stroke="#25334d" stroke-width="3"/>
 
-      <!-- Motor Induksi 3 Fasa (Hubung Bintang Internal U2-V2-W2) -->
-      <rect x="95" y="430" width="280" height="96" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+      <!-- Motor Induksi 3 Fasa -->
+      <rect x="95" y="430" width="280" height="96" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
       <circle cx="135" cy="435" r="4.5" fill="#ef4444"/>
-      <text x="135" y="454" fill="#e2e8f0" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+      <text x="135" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
 
-      <circle cx="235" cy="435" r="4.5" fill="#facc15"/>
-      <text x="235" y="454" fill="#e2e8f0" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
+      <circle cx="235" cy="435" r="4.5" fill="#eab308"/>
+      <text x="235" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
 
-      <circle cx="335" cy="435" r="4.5" fill="#38bdf8"/>
-      <text x="335" y="454" fill="#e2e8f0" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
+      <circle cx="335" cy="435" r="4.5" fill="#3b82f6"/>
+      <text x="335" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
 
-      <!-- Jumper Star Internal pada Terminal Motor -->
-      <line x1="155" y1="474" x2="315" y2="474" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2"/>
+      <line x1="155" y1="474" x2="315" y2="474" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/>
       <text x="235" y="469" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">W2 — U2 — V2 (Jumper Y / Δ)</text>
-
       <text x="235" y="505" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 3~ (380V)</text>
     </svg>
     `;
@@ -412,138 +2219,485 @@
       <line id="d3-c-src" x1="105" y1="30" x2="105" y2="60" stroke="#f97316" stroke-width="2.5"/>
       ${pinTag(85, 52, '1', '#f97316')}
 
-      <!-- MCB 1P Kontrol -->
-      <g onclick="toggleMCB()" style="cursor:pointer;">
-        <rect x="87" y="60" width="36" height="30" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
+        <rect x="87" y="60" width="36" height="30" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
         <line id="d3-cc-mcb" class="contact-blade" x1="105" y1="86" x2="105" y2="64" stroke="#94a3b8" stroke-width="2.5"/>
         <text x="130" y="79" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">MCB 1P</text>
       </g>
       ${pinTag(85, 99, '2', '#f97316')}
-      <line id="d3-c-mcb" x1="105" y1="90" x2="105" y2="130" stroke="#334155" stroke-width="2.5"/>
+      <line id="d3-c-mcb" x1="105" y1="90" x2="105" y2="130" stroke="#25334d" stroke-width="2.5"/>
 
-      <!-- TOR NC (95-96) & NO (97-98) -->
       ${pinTag(83, 123, '95', '#fbbf24')}
-      <rect x="87" y="130" width="36" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="87" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
       <line id="d3-cc-tor-nc" class="contact-blade" x1="105" y1="156" x2="105" y2="134" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="130" y="149" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">TOR (NC)</text>
+      <text x="130" y="149" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
       ${pinTag(83, 169, '96', '#fbbf24')}
 
       <!-- Cabang Trip H4 (97-98) -->
-      <polyline points="105,112 455,112 455,130" fill="none" stroke="#475569" stroke-width="2"/>
+      <polyline points="105,112 455,112 455,130" fill="none" stroke="#334155" stroke-width="2"/>
       ${pinTag(434, 123, '97', '#ef4444')}
-      <rect x="437" y="130" width="36" height="30" rx="5" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+      <rect x="437" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
       <line id="d3-cc-tor-no" class="contact-blade" x1="455" y1="156" x2="455" y2="134" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="478" y="149" fill="#ef4444" font-size="9" font-family="monospace">TOR(NO)</text>
+      <text x="478" y="149" fill="#ef4444" font-size="9" font-family="monospace">FT1(NO)</text>
       ${pinTag(434, 169, '98', '#ef4444')}
 
-      <line id="d3-c-trip" x1="455" y1="160" x2="455" y2="430" stroke="#334155" stroke-width="2.5"/>
+      <line id="d3-c-trip" x1="455" y1="160" x2="455" y2="430" stroke="#25334d" stroke-width="2.5"/>
       ${pinTag(434, 420, 'X1', '#ef4444')}
-      <circle id="d3-lamp-trip" cx="455" cy="448" r="17" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+      <circle id="d3-lamp-trip" cx="455" cy="448" r="17" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
       <text x="455" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
-      ${pinTag(434, 476, 'X2', '#38bdf8')}
-      <line x1="455" y1="465" x2="455" y2="525" stroke="#334155" stroke-width="2.5"/>
+      ${pinTag(434, 476, 'X2', '#06b6d4')}
+      <line x1="455" y1="465" x2="455" y2="525" stroke="#25334d" stroke-width="2.5"/>
 
-      <!-- PB OFF (1-2) -->
-      <line id="d3-c-tor" x1="105" y1="160" x2="105" y2="200" stroke="#334155" stroke-width="2.5"/>
+      <!-- PB OFF -->
+      <line id="d3-c-tor" x1="105" y1="160" x2="105" y2="200" stroke="#25334d" stroke-width="2.5"/>
       ${pinTag(85, 193, '1', '#f87171')}
       <g onclick="pressStop()" style="cursor:pointer;">
-        <rect x="87" y="200" width="36" height="30" rx="5" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+        <rect x="87" y="200" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
         <line id="d3-cc-stop" class="contact-blade" x1="105" y1="226" x2="105" y2="204" stroke="#22c55e" stroke-width="2.5"/>
         <text x="130" y="219" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">PB OFF</text>
       </g>
       ${pinTag(85, 239, '2', '#f87171')}
 
-      <!-- Busbar Kontrol Aktif setelah PB OFF -->
-      <line id="d3-c-bus" x1="105" y1="230" x2="105" y2="280" stroke="#334155" stroke-width="2.5"/>
-      <polyline points="105,258 355,258 355,280" fill="none" stroke="#475569" stroke-width="2"/>
+      <!-- Busbar Aktif setelah PB OFF -->
+      <line id="d3-c-bus" x1="105" y1="230" x2="105" y2="280" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="105,258 355,258 355,280" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- PB START (3-4) -->
+      <!-- PB START -->
       ${pinTag(85, 272, '3', '#4ade80')}
       <g onclick="pressStart()" style="cursor:pointer;">
-        <rect x="87" y="280" width="36" height="30" rx="5" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+        <rect x="87" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
         <line id="d3-cc-start" class="contact-blade" x1="105" y1="306" x2="105" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
         <text x="130" y="299" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB START</text>
       </g>
       ${pinTag(85, 319, '4', '#4ade80')}
 
       <!-- Pengunci -KM1 (13-14 NO) -->
-      <line x1="205" y1="258" x2="205" y2="280" stroke="#475569" stroke-width="2"/>
+      <line x1="205" y1="258" x2="205" y2="280" stroke="#334155" stroke-width="2"/>
       ${pinTag(185, 272, '13', '#38bdf8')}
-      <rect x="187" y="280" width="36" height="30" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="187" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
       <line id="d3-cc-hold" class="contact-blade" x1="205" y1="306" x2="205" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="228" y="299" fill="#38bdf8" font-size="9" font-family="monospace">KM1</text>
+      <text x="228" y="299" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
       ${pinTag(185, 319, '14', '#38bdf8')}
-      <polyline points="205,310 205,335 105,335" fill="none" stroke="#475569" stroke-width="2"/>
+      <polyline points="205,310 205,335 105,335" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- Koil -KM1 (A1-A2) & Lampu Indikator H1 RUN (Paralel) -->
-      <line id="d3-c-coil" x1="105" y1="310" x2="105" y2="430" stroke="#334155" stroke-width="2.5"/>
-      <polyline points="105,380 265,380 265,431" fill="none" stroke="#475569" stroke-width="2"/>
+      <!-- Koil -KM1 & Lampu H1 RUN -->
+      <line id="d3-c-coil" x1="105" y1="310" x2="105" y2="430" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="105,380 265,380 265,431" fill="none" stroke="#334155" stroke-width="2"/>
 
       ${pinTag(83, 420, 'A1', '#22c55e')}
-      <rect id="d3-coil-km1" x="77" y="430" width="56" height="36" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+      <rect id="d3-coil-km1" x="77" y="430" width="56" height="36" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
       <text x="105" y="452" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
-      ${pinTag(83, 476, 'A2', '#38bdf8')}
-      <line x1="105" y1="466" x2="105" y2="525" stroke="#334155" stroke-width="2.5"/>
+      ${pinTag(83, 476, 'A2', '#06b6d4')}
+      <line x1="105" y1="466" x2="105" y2="525" stroke="#25334d" stroke-width="2.5"/>
 
-      <!-- Lampu H1 RUN -->
       ${pinTag(244, 420, 'X1', '#22c55e')}
-      <circle id="d3-lamp-run" cx="265" cy="448" r="17" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <circle id="d3-lamp-run" cx="265" cy="448" r="17" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
       <text x="265" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
-      ${pinTag(244, 476, 'X2', '#38bdf8')}
-      <line x1="265" y1="465" x2="265" y2="525" stroke="#334155" stroke-width="2.5"/>
+      ${pinTag(244, 476, 'X2', '#06b6d4')}
+      <line x1="265" y1="465" x2="265" y2="525" stroke="#25334d" stroke-width="2.5"/>
 
       <!-- Cabang Lampu H2 STOP/STANDBY lewat NC -KM1 (21-22) -->
       ${pinTag(335, 272, '21', '#fbbf24')}
-      <rect x="337" y="280" width="36" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="337" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
       <line id="d3-cc-km1-nc" class="contact-blade" x1="355" y1="306" x2="355" y2="284" stroke="#22c55e" stroke-width="2.5"/>
       <text x="378" y="299" fill="#fbbf24" font-size="8.5" font-family="monospace">KM1(NC)</text>
       ${pinTag(335, 319, '22', '#fbbf24')}
 
-      <line id="d3-c-stop-lamp" x1="355" y1="310" x2="355" y2="430" stroke="#334155" stroke-width="2.5"/>
+      <line id="d3-c-stop-lamp" x1="355" y1="310" x2="355" y2="430" stroke="#25334d" stroke-width="2.5"/>
       ${pinTag(334, 420, 'X1', '#fbbf24')}
-      <circle id="d3-lamp-stop" cx="355" cy="448" r="17" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <circle id="d3-lamp-stop" cx="355" cy="448" r="17" fill="#111a2e" stroke="#f59e0b" stroke-width="2"/>
       <text x="355" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
-      ${pinTag(334, 476, 'X2', '#38bdf8')}
-      <line x1="355" y1="465" x2="355" y2="525" stroke="#334155" stroke-width="2.5"/>
+      ${pinTag(334, 476, 'X2', '#06b6d4')}
+      <line x1="355" y1="465" x2="355" y2="525" stroke="#25334d" stroke-width="2.5"/>
 
       <!-- Rel Netral Bawah -->
-      <line x1="65" y1="525" x2="490" y2="525" stroke="#38bdf8" stroke-width="3"/>
-      <text x="38" y="529" fill="#38bdf8" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <line x1="65" y1="525" x2="490" y2="525" stroke="#06b6d4" stroke-width="3"/>
+      <text x="38" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
     </svg>
     `;
   }
-<!-- ... existing code ... -->
-          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol pengendali manual untuk mematikan dan menghidupkan motor." }
+
+  // =========================================================================
+  // LOGIKA UPDATE ANIMASI ALIRAN ARUS & KONTAK UNTUK MASING-MASING TAB
+  // =========================================================================
+  function updateStarDeltaSVG() {
+    const isAuto = state.activeTab === 'auto';
+    const pwrOn = state.mcbPwr;
+    const ctrlLive = state.mcbCtrl && !state.torTripped;
+    const k1On = ctrlLive && state.km1;
+    const k2On = ctrlLive && state.km2;
+    const k3On = ctrlLive && state.km3;
+    const afterStop = ctrlLive && !state.pbStopPressed;
+
+    // 1. POWER CIRCUIT
+    setWire('sd-src-r', true, '#ef4444');
+    setWire('sd-src-s', true, '#eab308');
+    setWire('sd-src-t', true, '#3b82f6');
+
+    setContact('sd-mcb-r', pwrOn);
+    setContact('sd-mcb-s', pwrOn);
+    setContact('sd-mcb-t', pwrOn);
+
+    setWire('sd-bus-r1', pwrOn, '#ef4444');
+    setWire('sd-bus-s1', pwrOn, '#eab308');
+    setWire('sd-bus-t1', pwrOn, '#3b82f6');
+    setWire('sd-bus-r3', pwrOn, '#ef4444');
+    setWire('sd-bus-s3', pwrOn, '#eab308');
+    setWire('sd-bus-t3', pwrOn, '#3b82f6');
+
+    // -KM1 Main
+    setContact('sd-km1-r', k1On);
+    setContact('sd-km1-s', k1On);
+    setContact('sd-km1-t', k1On);
+
+    const mainFlow = pwrOn && k1On;
+    setWire('sd-km1-tor-r', mainFlow, '#ef4444');
+    setWire('sd-km1-tor-s', mainFlow, '#eab308');
+    setWire('sd-km1-tor-t', mainFlow, '#3b82f6');
+    setWire('sd-u1', mainFlow, '#ef4444');
+    setWire('sd-v1', mainFlow, '#eab308');
+    setWire('sd-w1', mainFlow, '#3b82f6');
+
+    // -KM2 Star
+    setContact('sd-km2-1', k2On);
+    setContact('sd-km2-2', k2On);
+    setContact('sd-km2-3', k2On);
+
+    const starFlow = mainFlow && k2On;
+    setWire('sd-star-top-jump', starFlow, '#f59e0b');
+    setWire('sd-star-top-mid', starFlow, '#f59e0b');
+
+    // -KM3 Delta
+    setContact('sd-km3-1', k3On);
+    setContact('sd-km3-2', k3On);
+    setContact('sd-km3-3', k3On);
+
+    const deltaFlow = pwrOn && k3On;
+    setWire('sd-jump-2to6', deltaFlow, '#ef4444');
+    setWire('sd-jump-4to4', deltaFlow, '#eab308');
+    setWire('sd-jump-6to2', deltaFlow, '#3b82f6');
+
+    // Kabel ke W2, U2, V2 menyala saat Star (Amber) atau Delta (Warna Fasa Silang)
+    if (deltaFlow) {
+      setWire('sd-w2', true, '#3b82f6');
+      setWire('sd-u2', true, '#eab308');
+      setWire('sd-v2', true, '#ef4444');
+    } else if (starFlow) {
+      setWire('sd-w2', true, '#f59e0b');
+      setWire('sd-u2', true, '#f59e0b');
+      setWire('sd-v2', true, '#f59e0b');
+    } else {
+      setWire('sd-w2', false);
+      setWire('sd-u2', false);
+      setWire('sd-v2', false);
+    }
+
+    // 2. CONTROL CIRCUIT
+    const p = isAuto ? 'sda' : 'sdm';
+    setWire(`${p}-src`, true, '#f97316');
+    setContact(`${p}-c-mcb`, state.mcbCtrl);
+    setWire(`${p}-w-mcb`, state.mcbCtrl, '#f97316');
+
+    setContact(`${p}-c-tor-nc`, !state.torTripped, true);
+    setContact(`${p}-c-tor-no`, state.torTripped, false);
+    setWire(`${p}-w-trip`, state.mcbCtrl && state.torTripped, '#ef4444');
+    setGlow(`${p}-lamp-trip`, state.mcbCtrl && state.torTripped, '#ef4444');
+
+    setWire(`${p}-w-tor`, ctrlLive, '#f97316');
+    setContact(`${p}-c-stop`, !state.pbStopPressed, true);
+    setWire(`${p}-w-bus`, afterStop, '#f97316');
+
+    setContact(`${p}-c-start`, state.pbStartPressed, false);
+    setWire(`${p}-w-km1`, k1On, '#22c55e');
+    setGlow(`${p}-coil-km1`, k1On, '#22c55e');
+    setGlow(`${p}-lamp-run`, k1On, '#22c55e');
+
+    setContact(`${p}-c-km3-nc`, !k3On, true);
+    setContact(`${p}-c-km2-nc`, !k2On, true);
+
+    setWire(`${p}-w-star1`, k2On, '#f59e0b');
+    setWire(`${p}-w-star2`, k2On, '#f59e0b');
+    setGlow(`${p}-coil-km2`, k2On, '#f59e0b');
+    setGlow(`${p}-lamp-star`, k2On, '#f59e0b');
+
+    setWire(`${p}-w-delta1`, k3On, '#38bdf8');
+    setWire(`${p}-w-delta2`, k3On, '#38bdf8');
+    setGlow(`${p}-coil-km3`, k3On, '#38bdf8');
+    setGlow(`${p}-lamp-delta`, k3On, '#38bdf8');
+
+    if (isAuto) {
+      setContact('sda-c-hold', k1On, false);
+      setContact('sda-c-aux44', k1On, false);
+      setWire('sda-w-aux44', k1On, '#22c55e');
+      setWire('sda-w-tdr-bus', k1On, '#a78bfa');
+      setWire('sda-w-kt1', k1On, '#a78bfa');
+      setGlow('sda-coil-kt1', k1On, '#a78bfa');
+
+      const tdrElapsed = k1On && state.timerRemaining <= 0;
+      setContact('sda-c-kt1-nc', !tdrElapsed, true);
+      setContact('sda-c-kt1-no', tdrElapsed, false);
+    } else {
+      setContact('sdm-c-hold1', k1On, false);
+      setWire('sdm-w-star-branch', k1On, '#f59e0b');
+      setContact('sdm-c-pb2-nc', !state.pbDeltaPressed, true);
+      setContact('sdm-c-pb2-no', state.pbDeltaPressed, false);
+      setContact('sdm-c-hold3', k3On, false);
+    }
+  }
+
+  function updateDOL1SVG() {
+    const pwrOn = state.mcbPwr;
+    const ctrlLive = state.mcbCtrl && !state.torTripped;
+    const k1On = ctrlLive && state.km1;
+    const afterStop = ctrlLive && !state.pbStopPressed;
+
+    setWire('d1-src-l', true, '#ef4444');
+    setWire('d1-src-n', true, '#06b6d4');
+
+    setContact('d1-mcb-l', pwrOn);
+    setContact('d1-mcb-n', pwrOn);
+
+    setWire('d1-mcb-out-l', pwrOn, '#ef4444');
+    setWire('d1-mcb-out-n', pwrOn, '#06b6d4');
+
+    setContact('d1-km1-l', k1On);
+    setContact('d1-km1-n', k1On);
+
+    const flow = pwrOn && k1On;
+    setWire('d1-km1-tor-l', flow, '#ef4444');
+    setWire('d1-km1-tor-n', flow, '#06b6d4');
+    setWire('d1-tor-u1', flow, '#ef4444');
+    setWire('d1-tor-loop', flow, '#06b6d4');
+    setWire('d1-tor-u2', flow, '#06b6d4');
+
+    // Control
+    setWire('d1-c-src', true, '#f97316');
+    setContact('d1-cc-mcb', state.mcbCtrl);
+    setWire('d1-c-mcb', state.mcbCtrl, '#f97316');
+
+    setContact('d1-cc-tor-nc', !state.torTripped, true);
+    setContact('d1-cc-tor-no', state.torTripped, false);
+    setWire('d1-c-trip', state.mcbCtrl && state.torTripped, '#ef4444');
+    setGlow('d1-lamp-trip', state.mcbCtrl && state.torTripped, '#ef4444');
+
+    setWire('d1-c-tor', ctrlLive, '#f97316');
+    setContact('d1-cc-stop', !state.pbStopPressed, true);
+    setWire('d1-c-bus', afterStop, '#f97316');
+
+    setContact('d1-cc-start', state.pbStartPressed, false);
+    setContact('d1-cc-hold', k1On, false);
+    setWire('d1-c-coil', k1On, '#22c55e');
+    setGlow('d1-coil-km1', k1On, '#22c55e');
+    setGlow('d1-lamp-run', k1On, '#22c55e');
+  }
+
+  function updateDOL3SVG() {
+    const pwrOn = state.mcbPwr;
+    const ctrlLive = state.mcbCtrl && !state.torTripped;
+    const k1On = ctrlLive && state.km1;
+    const afterStop = ctrlLive && !state.pbStopPressed;
+    const standbyOn = afterStop && !k1On;
+
+    setWire('d3-src-r', true, '#ef4444');
+    setWire('d3-src-s', true, '#eab308');
+    setWire('d3-src-t', true, '#3b82f6');
+
+    setContact('d3-mcb-r', pwrOn);
+    setContact('d3-mcb-s', pwrOn);
+    setContact('d3-mcb-t', pwrOn);
+
+    setWire('d3-mcb-out-r', pwrOn, '#ef4444');
+    setWire('d3-mcb-out-s', pwrOn, '#eab308');
+    setWire('d3-mcb-out-t', pwrOn, '#3b82f6');
+
+    setContact('d3-km1-r', k1On);
+    setContact('d3-km1-s', k1On);
+    setContact('d3-km1-t', k1On);
+
+    const flow = pwrOn && k1On;
+    setWire('d3-km1-tor-r', flow, '#ef4444');
+    setWire('d3-km1-tor-s', flow, '#eab308');
+    setWire('d3-km1-tor-t', flow, '#3b82f6');
+    setWire('d3-tor-u1', flow, '#ef4444');
+    setWire('d3-tor-v1', flow, '#eab308');
+    setWire('d3-tor-w1', flow, '#3b82f6');
+
+    // Control
+    setWire('d3-c-src', true, '#f97316');
+    setContact('d3-cc-mcb', state.mcbCtrl);
+    setWire('d3-c-mcb', state.mcbCtrl, '#f97316');
+
+    setContact('d3-cc-tor-nc', !state.torTripped, true);
+    setContact('d3-cc-tor-no', state.torTripped, false);
+    setWire('d3-c-trip', state.mcbCtrl && state.torTripped, '#ef4444');
+    setGlow('d3-lamp-trip', state.mcbCtrl && state.torTripped, '#ef4444');
+
+    setWire('d3-c-tor', ctrlLive, '#f97316');
+    setContact('d3-cc-stop', !state.pbStopPressed, true);
+    setWire('d3-c-bus', afterStop, '#f97316');
+
+    setContact('d3-cc-km1-nc', !k1On, true);
+    setWire('d3-c-stop-lamp', standbyOn, '#f59e0b');
+    setGlow('d3-lamp-stop', standbyOn, '#f59e0b');
+
+    setContact('d3-cc-start', state.pbStartPressed, false);
+    setContact('d3-cc-hold', k1On, false);
+    setWire('d3-c-coil', k1On, '#22c55e');
+    setGlow('d3-coil-km1', k1On, '#22c55e');
+    setGlow('d3-lamp-run', k1On, '#22c55e');
+  }
+
+  // =========================================================================
+  // DOKUMENTASI TEKNIS, RUMUS & TABEL NOMOR PIN IEC
+  // =========================================================================
+  function renderDocumentation() {
+    const docs = {
+      auto: {
+        title: "1. Penjelasan Teknis & Standar Pin IEC: Rangkaian Star-Delta Otomatis (TDR)",
+        purpose: "Metode pengasutan (starting) motor induksi 3-fasa berdaya menengah hingga besar (> 5.5 kW) yang menurunkan lonjakan arus start menjadi 1/3 dari arus DOL. Pada tahap awal, kumparan motor dihubungkan Bintang (Star / Y) selama waktu tunda Timer (-KT1), kemudian berpindah otomatis ke hubungan Segitiga (Delta / Δ) untuk menghasilkan torsi dan daya penuh.",
+        formulas: [
+          { label: "Tegangan Kumparan Star", val: "Vp = VL / √3 = 380V / 1.732 = 220V" },
+          { label: "Arus Start Star (I_star)", val: "I_star = 1/3 × I_DOL (Turun 66.7%)" },
+          { label: "Torsi Start Star (T_star)", val: "T_star = 1/3 × T_DOL" },
+          { label: "Tegangan Kumparan Delta", val: "Vp = VL = 380V Penuh (100% Daya)" }
+        ],
+        steps: [
+          { title: "1. Susunan Daya (-KM1, -KM2 Star, -KM3 Delta)", text: "-KM1 menyuplai U1, V1, W1 melewati TOR (-FT1). -KM2 (Star) memiliki jumper titik bintang di pin atas 1-3-5 dan pin bawah 2-4-6 turun lurus ke W2, U2, V2. -KM3 (Delta) mengambil fasa R, S, T dari atas (1-3-5) dan di-jumper menyilang di bawah (2→6, 4→4, 6→2)." },
+          { title: "2. Tahap Asut Star (-KM1 + -KM2 + -KT1)", text: "Saat PB START (3-4) ditekan, koil -KM1 (A1-A2) aktif dan mengunci lewat kontak NO 13-14. Kontak bantu 43-44 menyuplai koil Timer -KT1 (pin 7-2) serta mengalirkan arus melalui kontak Time-Delay NC (1-4) dan interlock -KM3 (21-22) ke koil Star -KM2." },
+          { title: "3. Perpindahan Otomatis ke Delta (-KM1 + -KM3)", text: "Setelah hitungan Timer -KT1 habis, kontak NC (1-4) membuka sehingga -KM2 lepas, dan kontak NO (1-3) menutup mengalirkan arus melewati interlock -KM2 (21-22) menuju koil Delta -KM3." },
+          { title: "4. Pengaman Interlock Ganda (21-22)", text: "Kontak NC 21-22 dari -KM3 dipasang seri sebelum koil -KM2, dan NC 21-22 dari -KM2 dipasang seri sebelum koil -KM3 agar kedua kontaktor tidak pernah bekerja bersamaan (mencegah hubung singkat antar fasa)." }
+        ],
+        rows: [
+          { comp: "MCB 3P & 1P", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pemutus beban dan proteksi hubung singkat jalur 380V & 220V." },
+          { comp: "-KM1 (Main)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Bantu: 13-14, 43-44 | A1-A2", desc: "Kontaktor utama penyuplai U1, V1, W1 dan pengunci kontrol." },
+          { comp: "-KM2 (Star)", pins: "Daya: 1-3-5 (Jumper Y), 2-4-6 → W2,U2,V2 | NC: 21-22 | A1-A2", desc: "Menyatukan titik netral kumparan motor saat periode asut." },
+          { comp: "-KM3 (Delta)", pins: "Daya: 1-3-5 (R,S,T), 2→6, 4→4, 6→2 | NC: 21-22 | A1-A2", desc: "Menghubungkan kumparan motor secara segitiga 380V penuh." },
+          { comp: "-KT1 (Timer 8-Pin)", pins: "Koil: 7 (+) & 2 (-) | Common: 1 | NC: 4 | NO: 3", desc: "Pengatur waktu tunda perpindahan otomatis dari Star ke Delta." },
+          { comp: "-FT1 (TOR)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Kontrol: 95-96 (NC), 97-98 (NO)", desc: "Proteksi beban lebih termal yang memutus seluruh kontrol saat trip." }
+        ]
+      },
+      manual: {
+        title: "2. Penjelasan Teknis & Standar Pin IEC: Rangkaian Star-Delta Manual (PB2 Ganda)",
+        purpose: "Memiliki susunan rangkaian daya yang identik dengan Star-Delta Otomatis, namun perpindahan dari mode Bintang (Star) ke Segitiga (Delta) dikendalikan secara manual oleh operator menggunakan tombol tekan ganda PB2 DELTA setelah operator mendengar/melihat putaran motor stabil.",
+        formulas: [
+          { label: "Tegangan Kumparan Star", val: "Vp = 380V / √3 = 220V (Saat PB1 START)" },
+          { label: "Arus Start Star", val: "I_star = 33.3% × I_DOL" },
+          { label: "Syarat Pindah Delta", val: "Putaran motor mencapai ~80–85% RPM nominal" },
+          { label: "Tegangan Kumparan Delta", val: "Vp = 380V Penuh (Setelah PB2 DELTA ditekan)" }
+        ],
+        steps: [
+          { title: "1. Tombol PB1 START (Menyalakan Main & Star)", text: "Menekan PB1 START (3-4) menyalakan koil -KM1 (dikunci 13-14) sekaligus mengalirkan arus melalui tombol PB2 (NC 1-2) dan interlock -KM3 (NC 21-22) ke koil Star -KM2." },
+          { title: "2. Fungsi Tombol Ganda PB2 DELTA (Break-Before-Make)", text: "Tombol PB2 memiliki 1 blok kontak NC (1-2) dan 1 blok kontak NO (3-4) pada satu poros mekanis. Saat ditekan, kontak NC (1-2) membuka lebih dulu untuk memutus koil Star -KM2." },
+          { title: "3. Penguncian Mode Delta (-KM3 13-14)", text: "Pada saat yang sama, kontak NO PB2 (3-4) menutup mengalirkan arus ke koil Delta -KM3 (melewati interlock -KM2 NC 21-22) dan dikunci oleh kontak bantu -KM3 (13-14)." },
+          { title: "4. Tombol PB OFF (1-2) & Proteksi TOR", text: "Menekan PB OFF (1-2) atau terjadinya overload (-FT1 95-96 terbuka) akan menghentikan motor dan mereset rangkaian kembali ke posisi awal." }
+        ],
+        rows: [
+          { comp: "PB1 START", pins: "3 - 4 (NO)", desc: "Menjalankan kontaktor utama -KM1 dan kontaktor bintang -KM2." },
+          { comp: "PB2 DELTA", pins: "1 - 2 (NC) & 3 - 4 (NO) — Blok Ganda", desc: "Memutus jalur Star (1-2) sekaligus menghubungkan jalur Delta (3-4)." },
+          { comp: "-KM2 (Star)", pins: "Daya: 1-3-5 (Jumper Y), 2-4-6 | Interlock NC: 21-22 | Koil: A1-A2", desc: "Kontaktor mode bintang yang terkunci oleh interlock NC -KM3." },
+          { comp: "-KM3 (Delta)", pins: "Daya: 1-3-5, 2-4-6 (Silang) | Pengunci: 13-14 | NC: 21-22 | A1-A2", desc: "Kontaktor mode segitiga yang mengunci sendiri setelah PB2 dilepas." },
+          { comp: "-FT1 & PB OFF", pins: "TOR: 95-96 (NC), 97-98 (NO) | PB OFF: 1-2 (NC)", desc: "Pemutus darurat manual dan pengaman arus lebih otomatis." }
+        ]
+      },
+      dol: {
+        title: "3. Penjelasan Teknis & Standar Pin IEC: Rangkaian 1 Phase DOL (Direct On-Line)",
+        purpose: "Rangkaian pengasutan langsung untuk motor induksi 1-fasa 220V AC (seperti pompa air industri kecil, blower, atau kompresor) menggunakan MCB 2-Kutub, Kontaktor Magnetik -KM1, dan Thermal Overload Relay (-FT1) dengan teknik looping seri 3 kutub.",
+        formulas: [
+          { label: "Tegangan Kerja", val: "V = 220V AC (1 Fasa + Netral)" },
+          { label: "Daya Nyata / Aktif", val: "P = V × I × cos φ (Watt)" },
+          { label: "Arus Start DOL", val: "I_start = 5× s/d 7× Arus Nominal (In)" },
+          { label: "Teknik TOR 1-Fasa", val: "3 Kutub TOR di-seri agar bimetal seimbang" }
+        ],
+        steps: [
+          { title: "1. Teknik Looping Seri 3 Kutub TOR (-FT1)", text: "TOR standar industri memiliki 3 elemen bimetal (untuk R, S, T) yang dilengkapi fitur differential phase-loss protection. Jika hanya 2 kutub dialiri arus, TOR akan membaca seolah-olah terjadi hilang fasa dan trip prematur. Oleh karena itu, Netral dari 4/T2 di-jumper masuk ke 5/L3 dan keluar di 6/T3 menuju terminal U2." },
+          { title: "2. Rangkaian Kontrol Self-Holding (13-14)", text: "Saat PB START (3-4) ditekan sesaat, koil -KM1 (A1-A2) mendapat tegangan 220V dan menutup kontak bantu NO 13-14 yang diparalel dengan tombol Start sehingga motor tetap berjalan meski tombol dilepas." },
+          { title: "3. Pemutusan Rangkaian (PB OFF)", text: "Menekan tombol PB OFF (NC 1-2) memutus aliran listrik ke koil -KM1 dan kontak pengunci 13-14 sehingga motor berhenti." },
+          { title: "4. Indikator Trip (H4)", text: "Bila terjadi beban berlebih, kontak NC 95-96 membuka (mematikan motor) dan kontak NO 97-98 menutup menyalakan lampu merah H4 TRIP." }
+        ],
+        rows: [
+          { comp: "MCB 2P & 1P", pins: "Daya 2P: 1-2 (Fasa), 3-4 (Netral) | Kontrol 1P: 1-2", desc: "Memutus Fasa dan Netral secara bersamaan pada sisi daya 1-fasa." },
+          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1 (L), 3/L2-4/T2 (N) | Pengunci: 13-14 | Koil: A1-A2", desc: "Saklar elektromagnetik utama beserta kontak pengunci." },
+          { comp: "-FT1 (TOR Looping)", pins: "Fasa: 1/L1-2/T1 → U1 | Netral: 3/L2-4/T2 → 5/L3-6/T3 → U2", desc: "Menyamakan beban panas pada ketiga bimetal TOR." },
+          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol pengendali manual Stop dan Start." }
         ]
       },
       dol3: {
-        title: "Penjelasan Teknis & Daftar Pin IEC: Rangkaian 3 Phase DOL (Direct On-Line)",
-        purpose: "Rangkaian 3 Phase DOL (Direct On-Line) menghubungkan sumber tegangan 3-fasa 380V AC (R, S, T) secara langsung ke terminal motor induksi 3-fasa (U1, V1, W1) melalui MCB 3P, kontaktor magnet -KM1, dan Thermal Overload Relay (TOR). Metode ini umum digunakan untuk motor berdaya kecil hingga menengah (≤ 5.5 kW / 7.5 HP) karena arus start-nya mencapai 5 hingga 7 kali arus nominal.",
+        title: "4. Penjelasan Teknis & Standar Pin IEC: Rangkaian 3 Phase DOL (Direct On-Line)",
+        purpose: "Rangkaian Direct On-Line (DOL) 3-fasa menghubungkan jala-jala listrik 380V AC (L1/R, L2/S, L3/T) secara langsung ke terminal motor induksi 3-fasa (U1, V1, W1). Digunakan untuk motor 3-fasa berdaya kecil hingga menengah (≤ 5.5 kW) di mana lonjakan arus start masih dapat ditoleransi oleh jaringan suplai.",
+        formulas: [
+          { label: "Tegangan Jala-Jala", val: "VL = 380V AC (3 Fasa R, S, T)" },
+          { label: "Daya Aktif 3-Fasa", val: "P = √3 × VL × IL × cos φ" },
+          { label: "Arus Start DOL", val: "I_start = 5× s/d 7× In (100% Tegangan)" },
+          { label: "Torsi Start DOL", val: "T_start = 100% Torsi Pengasutan Langsung" }
+        ],
         steps: [
-          {
-            title: "1. Jalur Daya 3-Fasa Langsung (R-S-T → U1-V1-W1)",
-            text: "Berbeda dengan DOL 1-fasa, pada DOL 3-fasa ketiga kutub TOR (1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3) dialiri ketiga fasa R, S, dan T secara langsung tanpa looping menuju terminal U1, V1, W1 (sementara ujung W2-U2-V2 dihubungkan Bintang atau Segitiga pada box terminal motor sesuai nameplate tegangan)."
-          },
-          {
-            title: "2. Kondisi Standby & Indikator H2 STOP",
-            text: "Saat MCB 1P kontrol (1-2) dinyalakan, arus mengalir melewati TOR NC (95-96) dan PB OFF (1-2), lalu melalui kontak bantu NC -KM1 (21-22) menyalakan lampu kuning H2 STOP sebagai tanda panel bertegangan namun motor dalam keadaan berhenti."
-          },
-          {
-            title: "3. Proses Start & Penguncian (Self-Holding 13-14)",
-            text: "Ketika PB START (3-4) ditekan, koil -KM1 (A1-A2) mendapat tegangan 220V dan menarik seluruh kontaknya: kontak utama 1-2, 3-4, 5-6 menutup menyalakan motor, kontak NO 13-14 mengunci suplai koil, kontak NC 21-22 membuka (mematikan H2 STOP), dan lampu hijau H1 RUN menyala."
-          },
-          {
-            title: "4. Proteksi Beban Lebih (TOR Trip)",
-            text: "Jika terjadi arus lebih atau hilangnya salah satu fasa (phase failure), bimetal TOR membuka kontak NC (95-96) untuk menghentikan motor dan menutup kontak NO (97-98) untuk menyalakan lampu merah H4 TRIP."
-          }
+          { title: "1. Jalur Daya 3-Fasa Langsung (R-S-T → U1-V1-W1)", text: "Ketiga fasa melewati MCB 3P (1-2, 3-4, 5-6), kontaktor -KM1 (1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3), dan ketiga kutub TOR (-FT1) langsung menuju terminal motor U1, V1, W1. Sementara ujung kumparan W2-U2-V2 di-jumper di kotak terminal motor sesuai nameplate." },
+          { title: "2. Lampu Indikator H2 STOP / STANDBY (NC 21-22)", text: "Ketika MCB Kontrol (1-2) dinyalakan namun motor belum dijalankan, arus mengalir melewati kontak bantu NC -KM1 (pin 21-22) menuju lampu kuning H2 sebagai tanda panel bertegangan dalam kondisi standby/berhenti." },
+          { title: "3. Proses Start & Penguncian (13-14 NO)", text: "Saat PB START (3-4) ditekan, koil -KM1 (A1-A2) aktif: kontak utama menutup menyalakan motor, kontak NO 13-14 mengunci rangkaian, kontak NC 21-22 membuka mematikan lampu H2 STOP, dan lampu hijau H1 RUN menyala." },
+          { title: "4. Proteksi Overload & Phase-Loss (-FT1)", text: "Jika salah satu fasa putus atau arus melebihi setelan TOR, kontak NC 95-96 segera memutus koil -KM1 dan kontak NO 97-98 menyalakan lampu merah H4 TRIP." }
         ],
         rows: [
-          { comp: "MCB 3P & 1P", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pengaman hubung singkat pada jalur daya 3-fasa (380V) dan kontrol 1-fasa (220V)." },
-          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Bantu: 13-14 (NO), 21-22 (NC) | A1-A2", desc: "Saklar utama 3-fasa, pengunci rangkaian (13-14), dan pemutus indikator Stop (21-22)." },
-          { comp: "TOR (3 Kutub)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Kontrol: 95-96 (NC), 97-98 (NO)", desc: "Mendeteksi arus lebih & ketidakseimbangan fasa pada ketiga penghantar R, S, T." },
-          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol tekan untuk menghentikan dan mengasut motor secara langsung." },
-          { comp: "Pilot Lamp", pins: "H1 RUN (X1-X2) | H2 STOP (X1-X2) | H4 TRIP (X1-X2)", desc: "Indikator visual status motor berjalan (Hijau), berhenti (Kuning), dan gangguan overload (Merah)." }
+          { comp: "MCB 3P & 1P", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pengaman hubung singkat pada jalur daya 380V dan kontrol 220V." },
+          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NO: 13-14 | NC: 21-22 | A1-A2", desc: "Saklar utama 3-fasa, pengunci rangkaian (13-14), dan pemutus lampu H2 (21-22)." },
+          { comp: "-FT1 (TOR 3 Kutub)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Kontrol: 95-96 (NC), 97-98 (NO)", desc: "Mendeteksi arus lebih dan ketidakseimbangan fasa pada penghantar R, S, T." },
+          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol pengendali manual untuk mematikan dan menjalankan motor." },
+          { comp: "Pilot Lamp Panel", pins: "H1 RUN (X1-X2) | H2 STOP (X1-X2) | H4 TRIP (X1-X2)", desc: "Indikator status motor berjalan (Hijau), berhenti (Kuning), dan trip (Merah)." }
         ]
       }
     };
-<!-- ... existing code ... -->
+
+    const d = docs[state.activeTab];
+    document.getElementById('doc-container').innerHTML = `
+      <div class="doc-header">
+        <h2>${d.title}</h2>
+        <p>${d.purpose}</p>
+      </div>
+
+      <div class="formula-box">
+        ${d.formulas.map(f => `
+          <div class="formula-item">
+            <span class="formula-label">${f.label}</span>
+            <span class="formula-val mono">${f.val}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="steps-grid">
+        ${d.steps.map(s => `
+          <div class="step-card">
+            <h3>${s.title}</h3>
+            <p>${s.text}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">Komponen</th>
+              <th style="width:38%;">Nomor Pin / Terminal Standar IEC</th>
+              <th style="width:42%;">Fungsi dalam Rangkaian</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.rows.map(r => `
+              <tr>
+                <td><strong>${r.comp}</strong></td>
+                <td><span class="pin-pill mono">${r.pins}</span></td>
+                <td>${r.desc}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // Inisialisasi Awal
+  window.addEventListener('DOMContentLoaded', () => {
+    switchTab('auto');
+  });
+</script>
+</body>
+</html>
