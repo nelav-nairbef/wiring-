@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulasi Wiring Kelistrikan Industri — Star-Delta & DOL</title>
+<title>Simulasi Wiring Kelistrikan Industri (IEC 60617) — Febrian Valintino</title>
 <style>
   :root {
-    --bg-base: #060a12;
-    --bg-panel: #0d1422;
-    --bg-card: #111a2e;
-    --bg-elevated: #17233c;
+    --bg-base: #050911;
+    --bg-panel: #0b1220;
+    --bg-card: #0f172a;
+    --bg-elevated: #162238;
     --border-subtle: #1e2d4a;
-    --border-strong: #2d426b;
-    --text-main: #f1f5f9;
+    --border-strong: #2e436e;
+    --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --text-dim: #64748b;
     --phase-r: #ef4444;
@@ -47,18 +47,18 @@
 
   /* HEADER & NAVIGATION */
   header {
-    background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
+    background: linear-gradient(180deg, #0f172a 0%, #080d18 100%);
     border-bottom: 1px solid var(--border-subtle);
     position: sticky;
     top: 0;
     z-index: 40;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
 
   .header-inner {
-    max-width: 1460px;
+    max-width: 1480px;
     margin: 0 auto;
-    padding: 14px 20px;
+    padding: 12px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -73,34 +73,52 @@
   }
 
   .brand-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
     background: linear-gradient(135deg, #2563eb, #06b6d4);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+    box-shadow: 0 0 22px rgba(37, 99, 235, 0.5);
     flex-shrink: 0;
   }
 
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .brand h1 {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: #fff;
   }
 
+  .author-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+
   .brand p {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
+    margin-top: 2px;
   }
 
   .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    background: #070b14;
+    background: #060a13;
     padding: 5px;
     border-radius: 12px;
     border: 1px solid var(--border-subtle);
@@ -121,19 +139,19 @@
 
   .tab-btn:hover {
     color: #fff;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.05);
   }
 
   .tab-btn.active {
     background: linear-gradient(135deg, #1d4ed8, #0284c7);
     color: #fff;
     border-color: #38bdf8;
-    box-shadow: 0 2px 12px rgba(2, 132, 199, 0.4);
+    box-shadow: 0 2px 12px rgba(2, 132, 199, 0.45);
   }
 
   /* MAIN LAYOUT */
   main {
-    max-width: 1460px;
+    max-width: 1480px;
     margin: 0 auto;
     padding: 18px 20px 50px;
     display: flex;
@@ -147,7 +165,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 16px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -185,7 +203,7 @@
   }
 
   .btn:hover:not(:disabled) {
-    filter: brightness(1.12);
+    filter: brightness(1.14);
     transform: translateY(-1px);
   }
 
@@ -202,7 +220,7 @@
     background: linear-gradient(135deg, #065f46, #047857);
     border-color: #10b981;
     color: #ecfdf5;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
   }
 
   .btn-mcb-off {
@@ -259,7 +277,7 @@
 
   @keyframes pulse-demo {
     0%, 100% { box-shadow: 0 0 10px rgba(236, 72, 153, 0.4); }
-    50% { box-shadow: 0 0 22px rgba(236, 72, 153, 0.8); }
+    50% { box-shadow: 0 0 22px rgba(236, 72, 153, 0.85); }
   }
 
   .btn-pin {
@@ -273,7 +291,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #080d18;
+    background: #070b14;
     border: 1px solid var(--border-subtle);
     padding: 6px 12px;
     border-radius: 9px;
@@ -303,13 +321,13 @@
     grid-template-columns: 1fr auto;
     gap: 12px;
     align-items: center;
-    background: #080d18;
+    background: #070b14;
     border: 1px solid var(--border-subtle);
     border-radius: 11px;
     padding: 10px 14px;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     .status-strip {
       grid-template-columns: 1fr;
     }
@@ -401,13 +419,13 @@
     min-width: 250px;
     font-size: 0.8rem;
     color: #cbd5e1;
-    background: rgba(15, 23, 42, 0.7);
+    background: rgba(15, 23, 42, 0.75);
     border-left: 3px solid #38bdf8;
     padding: 8px 12px;
     border-radius: 6px;
   }
 
-  /* MOTOR WIDGET */
+  /* MOTOR WIDGET WITH ROTATING STATOR FIELD */
   .motor-widget {
     display: flex;
     align-items: center;
@@ -419,11 +437,11 @@
   }
 
   .rotor-housing {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     border: 3px solid #475569;
-    background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+    background: radial-gradient(circle, #1e293b 0%, #080d16 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -433,18 +451,17 @@
 
   .rotor-housing.active-star {
     border-color: #f59e0b;
-    box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
   }
 
   .rotor-housing.active-full {
     border-color: #22c55e;
-    box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+    box-shadow: 0 0 22px rgba(34, 197, 94, 0.55);
   }
 
   .rotor-shaft {
-    width: 34px;
-    height: 34px;
-    position: relative;
+    width: 38px;
+    height: 38px;
   }
 
   @keyframes spin-motor {
@@ -452,12 +469,29 @@
     to { transform: rotate(360deg); }
   }
 
-  .spin-star {
-    animation: spin-motor 1.6s linear infinite;
+  @keyframes spin-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
   }
 
-  .spin-delta {
-    animation: spin-motor 0.42s linear infinite;
+  .spin-star .rotor-core {
+    transform-origin: 20px 20px;
+    animation: spin-motor 1.4s linear infinite;
+  }
+
+  .spin-star .stator-field {
+    transform-origin: 20px 20px;
+    animation: spin-reverse 2.8s linear infinite;
+  }
+
+  .spin-delta .rotor-core {
+    transform-origin: 20px 20px;
+    animation: spin-motor 0.36s linear infinite;
+  }
+
+  .spin-delta .stator-field {
+    transform-origin: 20px 20px;
+    animation: spin-reverse 0.72s linear infinite;
   }
 
   .motor-info {
@@ -497,7 +531,7 @@
     gap: 18px;
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1140px) {
     .schematics-grid {
       grid-template-columns: 1fr;
     }
@@ -510,12 +544,12 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 
   .schematic-header {
     padding: 12px 16px;
-    background: #0d1526;
+    background: #0b1220;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
@@ -540,7 +574,7 @@
   }
 
   .schematic-sub {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
     margin-top: 2px;
   }
@@ -550,7 +584,7 @@
     font-weight: 700;
     padding: 4px 9px;
     border-radius: 6px;
-    background: #070b14;
+    background: #060a13;
     border: 1px solid var(--border-strong);
     color: #38bdf8;
     white-space: nowrap;
@@ -559,7 +593,7 @@
   /* BLUEPRINT CANVAS WITH ENGINEERING GRID */
   .blueprint-canvas {
     padding: 14px;
-    background-color: #070c16;
+    background-color: #060b14;
     background-image:
       linear-gradient(to right, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
@@ -569,7 +603,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 540px;
+    min-height: 575px;
   }
 
   .blueprint-canvas svg {
@@ -588,15 +622,24 @@
 
   .live-flow {
     stroke-dasharray: 8 4;
-    animation: current-flow 0.55s linear infinite;
-    filter: drop-shadow(0 0 4px currentColor);
+    animation: current-flow 0.48s linear infinite;
+    filter: drop-shadow(0 0 5px currentColor);
   }
 
-  /* MECHANICAL CONTACT BLADE TRANSITION */
+  /* MECHANICAL CONTACT BLADE TRANSITION & ARC FLASH */
   .contact-blade {
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.2s ease;
     transform-box: fill-box;
     transform-origin: bottom center;
+  }
+
+  @keyframes arc-flash {
+    0% { opacity: 0.95; r: 6; }
+    100% { opacity: 0; r: 1; }
+  }
+
+  .arc-spark {
+    animation: arc-flash 0.35s ease-out forwards;
   }
 
   .pin-group {
@@ -666,7 +709,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
-    background: #080d18;
+    background: #070b14;
     border: 1px solid var(--border-strong);
     border-radius: 10px;
     padding: 12px 16px;
@@ -730,7 +773,7 @@
   }
 
   th {
-    background: #080d18;
+    background: #070b14;
     color: #93c5fd;
     padding: 10px 14px;
     font-weight: 700;
@@ -758,6 +801,20 @@
     font-weight: 600;
   }
 
+  footer {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 20px 28px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  footer span {
+    color: #38bdf8;
+    font-weight: 600;
+  }
+
   .hidden {
     display: none !important;
   }
@@ -774,8 +831,11 @@
         </svg>
       </div>
       <div>
-        <h1>Simulasi Wiring Kelistrikan Industri</h1>
-        <p>Diagram Daya &amp; Kontrol Interaktif • Standar Pin IEC • Animasi Arus &amp; Kontak Real-Time</p>
+        <div class="brand-title-row">
+          <h1>Simulasi Wiring Kelistrikan Industri</h1>
+          <span class="author-badge">By Febrian Valintino</span>
+        </div>
+        <p>Simbol Gambar Teknik Standar IEC 60617 • Penomoran Pin Terminal &amp; Status Kontak NO/NC • Animasi Real-Time</p>
       </div>
     </div>
 
@@ -794,27 +854,27 @@
     <div class="controls-bar">
       <div class="btn-group">
         <button id="btn-mcb-pwr" class="btn btn-mcb-off" onclick="toggleMCBPwr()">
-          <span>⚡ MCB Daya: OFF</span>
+          <span>⚡ MCB Daya (-QM1): OFF</span>
         </button>
 
         <button id="btn-mcb-ctrl" class="btn btn-mcb-off" onclick="toggleMCBCtrl()">
-          <span>🔌 MCB Kontrol: OFF</span>
+          <span>🔌 MCB Kontrol (-QM2): OFF</span>
         </button>
 
         <button id="btn-start" class="btn btn-start" onclick="pressStart()" disabled>
-          <span>▶ PB START</span>
+          <span>▶ START (-SB2)</span>
         </button>
 
         <button id="btn-delta" class="btn btn-delta hidden" onclick="pressDelta()" disabled>
-          <span>△ PB2 DELTA</span>
+          <span>△ DELTA (-SB3)</span>
         </button>
 
         <button id="btn-stop" class="btn btn-stop" onclick="pressStop()">
-          <span>■ PB STOP</span>
+          <span>■ STOP (-SB1)</span>
         </button>
 
         <button id="btn-trip" class="btn btn-trip" onclick="toggleTrip()">
-          <span>⚠ Simulasi TOR Trip</span>
+          <span>⚠ Simulasi TOR Trip (-FT1)</span>
         </button>
       </div>
 
@@ -830,7 +890,7 @@
         </button>
 
         <button id="btn-toggle-pins" class="btn btn-pin mono" onclick="togglePinLabels()">
-          <span>No. Pin: TAMPIL</span>
+          <span>No. Pin &amp; NO/NC: TAMPIL</span>
         </button>
       </div>
     </div>
@@ -858,17 +918,25 @@
         </div>
 
         <div id="live-banner" class="live-banner">
-          <strong>Status Siap:</strong> Nyalakan <b>MCB Daya</b> &amp; <b>MCB Kontrol</b> lalu tekan <b>PB START</b> (atau klik <b>DEMO OTOMATIS</b>) untuk melihat simulasi aliran arus.
+          <strong>Status Siap:</strong> Nyalakan <b>MCB Daya (-QM1)</b> &amp; <b>MCB Kontrol (-QM2)</b> lalu tekan <b>START (-SB2)</b> (atau klik <b>DEMO OTOMATIS</b>).
         </div>
       </div>
 
       <div class="motor-widget">
         <div id="rotor-housing" class="rotor-housing">
           <svg id="rotor-shaft" class="rotor-shaft" viewBox="0 0 40 40">
-            <circle cx="20" cy="20" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
-            <line x1="20" y1="3" x2="20" y2="37" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="3" y1="20" x2="37" y2="20" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="20" cy="20" r="4.5" fill="#e2e8f0"/>
+            <!-- Medan Magnet Stator -->
+            <g class="stator-field">
+              <circle cx="20" cy="20" r="16.5" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.8"/>
+            </g>
+            <!-- Rotor Motor 3-Bilah -->
+            <g class="rotor-core">
+              <circle cx="20" cy="20" r="11" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="20" y1="9" x2="20" y2="20" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="10.5" y1="25.5" x2="20" y2="20" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="29.5" y1="25.5" x2="20" y2="20" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="20" cy="20" r="3.5" fill="#f8fafc"/>
+            </g>
           </svg>
         </div>
         <div class="motor-info">
@@ -880,16 +948,34 @@
     </div>
   </section>
 
-  <!-- LEGENDA WARNA PENGHANTAR -->
+  <!-- LEGENDA WARNA & SIMBOL IEC 60617 -->
   <div class="legend-bar">
-    <strong style="color:#fff;">Kode Warna Kabel:</strong>
-    <div class="legend-item"><span class="swatch" style="background:#ef4444;"></span> Fasa L1 (R)</div>
-    <div class="legend-item"><span class="swatch" style="background:#eab308;"></span> Fasa L2 (S)</div>
-    <div class="legend-item"><span class="swatch" style="background:#3b82f6;"></span> Fasa L3 (T)</div>
+    <strong style="color:#fff;">Standar IEC 60617:</strong>
+    <div class="legend-item"><span class="swatch" style="background:#ef4444;"></span> L1 (R)</div>
+    <div class="legend-item"><span class="swatch" style="background:#eab308;"></span> L2 (S)</div>
+    <div class="legend-item"><span class="swatch" style="background:#3b82f6;"></span> L3 (T)</div>
     <div class="legend-item"><span class="swatch" style="background:#06b6d4;"></span> Netral (N)</div>
-    <div class="legend-item"><span class="swatch" style="background:#f97316;"></span> Kontrol Standby (220V)</div>
-    <div class="legend-item"><span class="swatch" style="background:#22c55e;"></span> Jalur Aktif / Energized</div>
-    <div class="legend-item" style="margin-left:auto;color:#67e8f9;">💡 Klik simbol MCB / PB langsung pada diagram untuk interaksi</div>
+    <div class="legend-item"><span class="swatch" style="background:#f97316;"></span> Kontrol Standby</div>
+    <div class="legend-item">
+      <svg width="24" height="18" viewBox="0 0 24 18">
+        <line x1="10" y1="1" x2="10" y2="5" stroke="#94a3b8" stroke-width="1.6"/>
+        <circle cx="10" cy="5" r="1.5" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="10" y1="13" x2="5" y2="6" stroke="#38bdf8" stroke-width="1.8"/>
+        <circle cx="10" cy="13" r="1.5" fill="#38bdf8"/>
+        <line x1="10" y1="13" x2="10" y2="17" stroke="#94a3b8" stroke-width="1.6"/>
+      </svg>
+      <span>Kontak <b style="color:#38bdf8;">NO</b> (Terbuka)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="24" height="18" viewBox="0 0 24 18">
+        <polyline points="10,1 10,5 15,5 15,8" fill="none" stroke="#22c55e" stroke-width="1.6"/>
+        <line x1="10" y1="13" x2="14.5" y2="5" stroke="#22c55e" stroke-width="1.8"/>
+        <circle cx="10" cy="13" r="1.5" fill="#22c55e"/>
+        <line x1="10" y1="13" x2="10" y2="17" stroke="#22c55e" stroke-width="1.6"/>
+      </svg>
+      <span>Kontak <b style="color:#22c55e;">NC</b> (Tertutup)</span>
+    </div>
+    <div class="legend-item" style="margin-left:auto;color:#67e8f9;">💡 Klik simbol MCB / Push Button pada diagram untuk kontrol langsung</div>
   </div>
 
   <!-- AREA DIAGRAM DAYA & KONTROL -->
@@ -898,6 +984,10 @@
   <!-- DOKUMENTASI TEKNIS & TABEL PIN IEC -->
   <section id="doc-container" class="doc-card" aria-label="Dokumentasi Teknis"></section>
 </main>
+
+<footer>
+  Aplikasi Simulasi Wiring Kelistrikan Industri (Standar IEC 60617) — Dibuat oleh <span>Febrian Valintino</span>
+</footer>
 
 <script>
   // =========================================================================
@@ -923,15 +1013,92 @@
   };
 
   // =========================================================================
-  // HELPER SVG UNTUK PIN TERMINAL & ANIMASI KONTAK
+  // HELPER SIMBOL STANDAR IEC 60617 (PIN TERMINAL, NO/NC BADGE, KONTAK, KOIL)
   // =========================================================================
   function pinTag(x, y, text, color = '#38bdf8') {
-    const w = Math.max(18, text.length * 6.5 + 8);
+    const w = Math.max(18, text.length * 6.4 + 8);
     return `
       <g class="pin-group">
-        <rect x="${x - w / 2}" y="${y - 7}" width="${w}" height="14" rx="3" fill="#070c16" stroke="${color}" stroke-width="1"/>
+        <rect x="${x - w / 2}" y="${y - 7}" width="${w}" height="14" rx="3" fill="#060b14" stroke="${color}" stroke-width="1"/>
         <text x="${x}" y="${y + 3}" fill="${color}" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">${text}</text>
       </g>
+    `;
+  }
+
+  function stateBadge(x, y, type) {
+    const isNC = type === 'NC';
+    const color = isNC ? '#22c55e' : '#38bdf8';
+    const bg = isNC ? 'rgba(34,197,94,0.14)' : 'rgba(56,189,248,0.14)';
+    return `
+      <g class="pin-group">
+        <rect x="${x - 11}" y="${y - 6.5}" width="22" height="13" rx="3" fill="${bg}" stroke="${color}" stroke-width="0.9"/>
+        <text x="${x}" y="${y + 2.8}" fill="${color}" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="monospace">${type}</text>
+      </g>
+    `;
+  }
+
+  // Simbol Kontak Standar IEC 60617: NO (Normally Open) & NC (Normally Closed)
+  function iecContactSymbol(id, x, y, type = 'NO') {
+    if (type === 'NC') {
+      // Kontak NC IEC: Memiliki siku/kait penutup di sisi kanan atas yang bersentuhan dengan lidah kontak saat idle
+      return `
+        <polyline points="${x},${y - 14} ${x},${y - 7} ${x + 8},${y - 7} ${x + 8},${y - 3}" fill="none" stroke="#64748b" stroke-width="1.8"/>
+        <line id="${id}" class="contact-blade" x1="${x}" y1="${y + 9}" x2="${x + 7}" y2="${y - 7}" stroke="#22c55e" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="${x}" cy="${y + 9}" r="2.2" fill="#060b14" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="${x}" y1="${y + 11.2}" x2="${x}" y2="${y + 15}" stroke="#64748b" stroke-width="1.8"/>
+      `;
+    }
+    // Kontak NO IEC: Kontak diam dengan lingkaran kecil di atas, lidah kontak miring terbuka saat idle
+    return `
+      <line x1="${x}" y1="${y - 14}" x2="${x}" y2="${y - 7}" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="${x}" cy="${y - 7}" r="2" fill="#060b14" stroke="#94a3b8" stroke-width="1.4"/>
+      <line id="${id}" class="contact-blade" x1="${x}" y1="${y + 9}" x2="${x}" y2="${y - 6}" stroke="#94a3b8" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y + 9}" r="2.2" fill="#060b14" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="${x}" y1="${y + 11.2}" x2="${x}" y2="${y + 15}" stroke="#64748b" stroke-width="1.8"/>
+    `;
+  }
+
+  // Simbol Kontaktor Daya IEC 60617 (Lengkungan setengah lingkaran pada kontak diam atas)
+  function iecPowerContactorPole(id, x, y) {
+    return `
+      <line x1="${x}" y1="${y - 18}" x2="${x}" y2="${y - 10}" stroke="#64748b" stroke-width="2.2"/>
+      <path d="M ${x - 4.5} ${y - 10} A 4.5 4.5 0 0 0 ${x + 4.5} ${y - 10}" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+      <line id="${id}" class="contact-blade" x1="${x}" y1="${y + 12}" x2="${x}" y2="${y - 8}" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y + 12}" r="2.4" fill="#060b14" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="${x}" y1="${y + 14.4}" x2="${x}" y2="${y + 20}" stroke="#64748b" stroke-width="2.2"/>
+    `;
+  }
+
+  // Simbol MCB IEC 60617 (Tanda silang X pada titik pemutus beban)
+  function iecMCBPole(id, x, y) {
+    return `
+      <line x1="${x}" y1="${y - 18}" x2="${x}" y2="${y - 9}" stroke="#64748b" stroke-width="2.2"/>
+      <line x1="${x - 3.5}" y1="${y - 12.5}" x2="${x + 3.5}" y2="${y - 5.5}" stroke="#f87171" stroke-width="1.7"/>
+      <line x1="${x + 3.5}" y1="${y - 12.5}" x2="${x - 3.5}" y2="${y - 5.5}" stroke="#f87171" stroke-width="1.7"/>
+      <line id="${id}" class="contact-blade" x1="${x}" y1="${y + 11}" x2="${x}" y2="${y - 8}" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y + 11}" r="2.3" fill="#060b14" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="${x}" y1="${y + 13.3}" x2="${x}" y2="${y + 18}" stroke="#64748b" stroke-width="2.2"/>
+    `;
+  }
+
+  // Simbol Elemen Termal Bimetal TOR IEC 60617
+  function iecThermalElement(x, y) {
+    return `
+      <line x1="${x}" y1="${y - 18}" x2="${x}" y2="${y - 8}" stroke="#64748b" stroke-width="2.2"/>
+      <polyline points="${x},${y - 8} ${x - 6},${y - 8} ${x - 6},${y} ${x + 6},${y} ${x + 6},${y + 8} ${x},${y + 8}" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="${x}" y1="${y + 8}" x2="${x}" y2="${y + 18}" stroke="#64748b" stroke-width="2.2"/>
+    `;
+  }
+
+  // Simbol Pilot Lamp IEC 60617 (Lingkaran dengan tanda silang X)
+  function iecPilotLamp(id, cx, cy, label, color) {
+    const r = 14;
+    const d = r * 0.68;
+    return `
+      <circle id="${id}" cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="${color}" stroke-width="2"/>
+      <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke="${color}" stroke-width="1.5" opacity="0.85"/>
+      <line x1="${cx + d}" y1="${cy - d}" x2="${cx - d}" y2="${cy + d}" stroke="${color}" stroke-width="1.5" opacity="0.85"/>
+      <text x="${cx + 22}" y="${cy + 4}" fill="#f8fafc" font-size="10" font-weight="bold" font-family="monospace">${label}</text>
     `;
   }
 
@@ -943,27 +1110,46 @@
       el.style.color = color;
       el.classList.add('live-flow');
     } else {
-      el.setAttribute('stroke', '#25334d');
+      el.setAttribute('stroke', '#23324d');
       el.classList.remove('live-flow');
     }
-  }
-
-  function setStaticWire(id, active, color) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.setAttribute('stroke', active ? color : '#25334d');
   }
 
   function setContact(id, isClosed, isNC = false) {
     const el = document.getElementById(id);
     if (!el) return;
+    const prevClosed = el.dataset.closed === 'true';
+    el.dataset.closed = isClosed ? 'true' : 'false';
+
     if (isClosed) {
+      // Untuk kontak NC, garis sudah miring menyentuh kait (0deg = menutup). Untuk NO, 0deg = lurus menutup.
       el.style.transform = 'rotate(0deg)';
       el.setAttribute('stroke', isNC ? '#22c55e' : '#38bdf8');
+      if (!prevClosed) {
+        triggerArcFlash(el);
+      }
     } else {
-      el.style.transform = 'rotate(-26deg)';
+      // Terbuka: memutar lidah kontak ke kiri sebesar -28 derajat
+      el.style.transform = 'rotate(-28deg)';
       el.setAttribute('stroke', isNC ? '#ef4444' : '#94a3b8');
     }
+  }
+
+  function triggerArcFlash(contactEl) {
+    const svg = contactEl.ownerSVGElement;
+    if (!svg) return;
+    const x = parseFloat(contactEl.getAttribute('x2'));
+    const y = parseFloat(contactEl.getAttribute('y2'));
+    if (isNaN(x) || isNaN(y)) return;
+
+    const spark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    spark.setAttribute('cx', x);
+    spark.setAttribute('cy', y);
+    spark.setAttribute('r', '5');
+    spark.setAttribute('fill', '#fde047');
+    spark.setAttribute('class', 'arc-spark');
+    svg.appendChild(spark);
+    setTimeout(() => spark.remove(), 360);
   }
 
   function setGlow(id, active, color) {
@@ -971,11 +1157,11 @@
     if (!el) return;
     if (active) {
       el.setAttribute('stroke', color);
-      el.setAttribute('fill', color + '28');
-      el.style.filter = `drop-shadow(0 0 8px ${color})`;
+      el.setAttribute('fill', color + '30');
+      el.style.filter = `drop-shadow(0 0 9px ${color})`;
     } else {
       el.setAttribute('stroke', '#475569');
-      el.setAttribute('fill', '#111a2e');
+      el.setAttribute('fill', '#0f172a');
       el.style.filter = 'none';
     }
   }
@@ -1109,8 +1295,8 @@
     if (!state.mcbCtrl || state.torTripped || !state.km1 || !state.km2) return;
 
     state.pbDeltaPressed = true;
-    state.km2 = false; // Kontak NC PB2 (1-2) memutus koil Star -KM2
-    state.km3 = true;  // Kontak NO PB2 (3-4) menyalakan koil Delta -KM3
+    state.km2 = false; // Kontak NC -SB3 (1-2) memutus koil Star -KM2
+    state.km3 = true;  // Kontak NO -SB3 (3-4) menyalakan koil Delta -KM3
     updateSimulationUI();
 
     setTimeout(() => {
@@ -1151,7 +1337,7 @@
     state.showPins = !state.showPins;
     document.body.classList.toggle('hide-pins', !state.showPins);
     document.getElementById('btn-toggle-pins').innerHTML =
-      `<span>No. Pin: ${state.showPins ? 'TAMPIL' : 'SEMBUNYI'}</span>`;
+      `<span>No. Pin &amp; NO/NC: ${state.showPins ? 'TAMPIL' : 'SEMBUNYI'}</span>`;
   }
 
   // =========================================================================
@@ -1178,7 +1364,6 @@
     btn.classList.add('running');
     btn.innerHTML = '<span>⏹ HENTIKAN DEMO</span>';
 
-    // Reset awal
     clearTimer();
     state.torTripped = false;
     state.mcbPwr = false;
@@ -1225,16 +1410,16 @@
     const btnTrip = document.getElementById('btn-trip');
 
     btnPwr.className = 'btn ' + (state.mcbPwr ? 'btn-mcb-on' : 'btn-mcb-off');
-    btnPwr.innerHTML = `<span>⚡ MCB Daya: ${state.mcbPwr ? 'ON' : 'OFF'}</span>`;
+    btnPwr.innerHTML = `<span>⚡ MCB Daya (-QM1): ${state.mcbPwr ? 'ON' : 'OFF'}</span>`;
 
     btnCtrl.className = 'btn ' + (state.mcbCtrl ? 'btn-mcb-on' : 'btn-mcb-off');
-    btnCtrl.innerHTML = `<span>🔌 MCB Kontrol: ${state.mcbCtrl ? 'ON' : 'OFF'}</span>`;
+    btnCtrl.innerHTML = `<span>🔌 MCB Kontrol (-QM2): ${state.mcbCtrl ? 'ON' : 'OFF'}</span>`;
 
     btnStart.disabled = !state.mcbCtrl || state.torTripped;
     btnDelta.disabled = !state.mcbCtrl || state.torTripped || !state.km1 || !state.km2;
 
     btnTrip.className = 'btn btn-trip' + (state.torTripped ? ' tripped' : '');
-    btnTrip.innerHTML = `<span>${state.torTripped ? '🔄 Reset TOR Trip' : '⚠ Simulasi TOR Trip'}</span>`;
+    btnTrip.innerHTML = `<span>${state.torTripped ? '🔄 Reset TOR (-FT1)' : '⚠ Simulasi TOR Trip (-FT1)'}</span>`;
 
     // Lampu Indikator Panel
     const lampRun = document.getElementById('lamp-run');
@@ -1271,7 +1456,7 @@
       modeBadge.textContent = 'FAULT / TRIP';
       modeBadge.style.color = '#fca5a5';
       modeBadge.style.borderColor = '#ef4444';
-      banner.innerHTML = '<strong style="color:#f87171;">GANGGUAN BEBAN LEBIH (TOR TRIP):</strong> Kontak NC 95-96 terbuka memutus seluruh rangkaian kontrol, sedangkan kontak NO 97-98 menutup menyalakan lampu merah H4 TRIP. Klik <b>Reset TOR Trip</b> untuk memulihkan.';
+      banner.innerHTML = '<strong style="color:#f87171;">GANGGUAN BEBAN LEBIH (-FT1 TRIP):</strong> Kontak NC 95-96 terbuka memutus seluruh rangkaian kontrol, sedangkan kontak NO 97-98 menutup menyalakan lampu merah H4 TRIP. Klik <b>Reset TOR (-FT1)</b> untuk memulihkan.';
     } else if (!state.mcbPwr && !state.mcbCtrl) {
       statusText.textContent = 'PANEL MATI (ALL OFF)';
       statusText.style.color = '#94a3b8';
@@ -1279,7 +1464,7 @@
       modeBadge.textContent = 'OFFLINE';
       modeBadge.style.color = '#94a3b8';
       modeBadge.style.borderColor = '#334155';
-      banner.innerHTML = '<strong>Langkah 1:</strong> Klik <b>MCB Daya</b> dan <b>MCB Kontrol</b> untuk mengalirkan sumber listrik ke panel, atau klik <b>DEMO OTOMATIS</b>.';
+      banner.innerHTML = '<strong>Langkah 1:</strong> Klik <b>MCB Daya (-QM1)</b> dan <b>MCB Kontrol (-QM2)</b> untuk mengalirkan sumber listrik ke panel, atau klik <b>DEMO OTOMATIS</b>.';
     } else if (!state.mcbCtrl) {
       statusText.textContent = 'KONTROL OFF (STANDBY)';
       statusText.style.color = '#38bdf8';
@@ -1287,7 +1472,7 @@
       modeBadge.textContent = 'POWER READY';
       modeBadge.style.color = '#7dd3fc';
       modeBadge.style.borderColor = '#0284c7';
-      banner.innerHTML = '<strong>MCB Daya Aktif:</strong> Tegangan 3-fasa sudah siap di atas kontaktor -KM1 &amp; -KM3. Nyalakan <b>MCB Kontrol</b> untuk mengaktifkan tombol Start.';
+      banner.innerHTML = '<strong>MCB Daya (-QM1) Aktif:</strong> Tegangan 3-fasa sudah siap di atas kontaktor -KM1 &amp; -KM3. Nyalakan <b>MCB Kontrol (-QM2)</b> untuk mengaktifkan tombol Start.';
     } else if (!state.km1) {
       statusText.textContent = 'STANDBY (SIAP START)';
       statusText.style.color = '#fbbf24';
@@ -1295,7 +1480,7 @@
       modeBadge.textContent = 'STANDBY';
       modeBadge.style.color = '#fde68a';
       modeBadge.style.borderColor = '#f59e0b';
-      banner.innerHTML = '<strong>Rangkaian Kontrol Siap:</strong> Arus standby mengalir melewati TOR (95-96) dan PB OFF (1-2). Tekan <b>PB START</b> untuk menjalankan motor.';
+      banner.innerHTML = '<strong>Rangkaian Kontrol Siap:</strong> Arus standby mengalir melewati -FT1 (NC 95-96) dan -SB1 STOP (NC 1-2). Tekan <b>START (-SB2)</b> untuk menjalankan motor.';
     } else if (state.activeTab === 'auto' || state.activeTab === 'manual') {
       if (state.km2) {
         if (motorPowered) {
@@ -1312,7 +1497,7 @@
         modeBadge.style.borderColor = '#f59e0b';
         banner.innerHTML = state.activeTab === 'auto'
           ? `<strong style="color:#fbbf24;">Mode Star (Y) Berjalan:</strong> -KM1 dan -KM2 aktif menyatukan titik bintang (1-3-5). Timer -KT1 menghitung mundur <b>${state.timerRemaining.toFixed(1)} detik</b> sebelum berpindah otomatis ke Delta.`
-          : '<strong style="color:#fbbf24;">Mode Star (Y) Manual Aktif:</strong> Motor berputar dengan arus start rendah. Setelah putaran stabil, tekan tombol <b>△ PB2 DELTA</b> untuk memutus Star dan masuk ke mode Delta.';
+          : '<strong style="color:#fbbf24;">Mode Star (Y) Manual Aktif:</strong> Motor berputar dengan arus start rendah. Setelah putaran stabil, tekan tombol <b>△ DELTA (-SB3)</b> untuk memutus Star dan masuk ke mode Delta.';
       } else if (state.km3) {
         if (motorPowered) {
           housing.classList.add('active-full');
@@ -1334,10 +1519,10 @@
       statusText.textContent = motorPowered ? 'MOTOR 1~ BERPUTAR (DOL)' : 'KONTROL AKTIF (MCB DAYA OFF)';
       statusText.style.color = '#22c55e';
       rpmText.textContent = motorPowered ? '1.450 RPM • Tegangan 220V (L-N)' : '0 RPM • Nyalakan MCB Daya!';
-      modeBadge.textContent = '-KM1 LOCK (13-14)';
+      modeBadge.textContent = '-KM1 LOCK (NO 13-14)';
       modeBadge.style.color = '#86efac';
       modeBadge.style.borderColor = '#22c55e';
-      banner.innerHTML = '<strong style="color:#4ade80;">Mode 1 Phase DOL Aktif:</strong> -KM1 mengunci via pin 13-14. Arus mengalir melalui teknik looping seri 3 kutub TOR (1-2 → 3-4 → 5-6) agar elemen bimetal seimbang.';
+      banner.innerHTML = '<strong style="color:#4ade80;">Mode 1 Phase DOL Aktif:</strong> -KM1 mengunci via kontak NO 13-14. Arus mengalir melalui teknik looping seri 3 kutub -FT1 (1-2 → 3-4 → 5-6) agar elemen bimetal seimbang.';
     } else if (state.activeTab === 'dol3') {
       if (motorPowered) {
         housing.classList.add('active-full');
@@ -1349,7 +1534,15 @@
       modeBadge.textContent = '-KM1 3~ DIRECT';
       modeBadge.style.color = '#86efac';
       modeBadge.style.borderColor = '#22c55e';
-      banner.innerHTML = '<strong style="color:#4ade80;">Mode 3 Phase DOL Aktif:</strong> -KM1 mengunci via pin 13-14, menyalakan H1 RUN dan memutus lampu kuning H2 STOP (via NC 21-22). Ketiga fasa R-S-T masuk penuh ke U1-V1-W1.';
+      banner.innerHTML = '<strong style="color:#4ade80;">Mode 3 Phase DOL Aktif:</strong> -KM1 mengunci via kontak NO 13-14, menyalakan H1 RUN dan memutus lampu kuning H2 STOP (via NC 21-22). Ketiga fasa R-S-T masuk penuh ke U1-V1-W1.';
+    }
+
+    // Update Teks Timer Live di dalam Simbol Koil -KT1
+    const tdrLiveEl = document.getElementById('sda-kt1-live');
+    if (tdrLiveEl) {
+      tdrLiveEl.textContent = state.km1 && state.km2
+        ? state.timerRemaining.toFixed(1) + 's'
+        : state.timerSet.toFixed(1) + 's';
     }
 
     // Update Animasi SVG Tab Aktif
@@ -1375,9 +1568,9 @@
             <div>
               <div class="schematic-title">
                 <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya Star-Delta (Power Circuit)
+                Diagram Daya Star-Delta (IEC 60617 Power Circuit)
               </div>
-              <div class="schematic-sub">-KM1 (Main) • -KM2 (Star Jumper Atas 1-3-5) • -KM3 (Delta Jumper Bawah Silang)</div>
+              <div class="schematic-sub">-QM1 (MCB 3P) • -KM1 (Main) • -FT1 (TOR) • -KM2 (Star Y) • -KM3 (Delta Δ) • M 3~</div>
             </div>
             <span class="voltage-pill mono">3~ 380V / 50Hz</span>
           </div>
@@ -1389,9 +1582,9 @@
             <div>
               <div class="schematic-title">
                 <span class="dot-indicator" style="background:#f59e0b;"></span>
-                Diagram Kontrol (${isAuto ? 'Star-Delta Otomatis TDR -KT1' : 'Star-Delta Manual PB2'})
+                Diagram Kontrol (${isAuto ? 'Star-Delta Otomatis TDR -KT1' : 'Star-Delta Manual -SB3'})
               </div>
-              <div class="schematic-sub">${isAuto ? 'Timer 8-Pin (2-7, 1-4 NC, 1-3 NO) & Interlock Silang 21-22' : 'PB2 Ganda (1-2 NC & 3-4 NO) & Interlock Silang 21-22'}</div>
+              <div class="schematic-sub">${isAuto ? 'Simbol IEC Timer -KT1 (2-7, NC 1-4, NO 1-3) & Interlock Silang NC 21-22' : 'Simbol IEC Push Button Ganda -SB3 (NC 1-2 & NO 3-4) & Interlock NC 21-22'}</div>
             </div>
             <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
           </div>
@@ -1405,9 +1598,9 @@
             <div>
               <div class="schematic-title">
                 <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya 1-Fasa DOL (Direct On-Line)
+                Diagram Daya 1-Fasa DOL (IEC 60617 Power Circuit)
               </div>
-              <div class="schematic-sub">MCB 2P (1-2, 3-4) • Kontaktor -KM1 • Looping Seri 3 Kutub TOR -FT1</div>
+              <div class="schematic-sub">-QM1 (MCB 2P) • -KM1 (Kontaktor) • Looping Seri 3 Elemen Bimetal -FT1 • M 1~</div>
             </div>
             <span class="voltage-pill mono">1~ 220V (L-N)</span>
           </div>
@@ -1419,9 +1612,9 @@
             <div>
               <div class="schematic-title">
                 <span class="dot-indicator" style="background:#f59e0b;"></span>
-                Diagram Kontrol 1-Fasa DOL (Self-Holding)
+                Diagram Kontrol 1-Fasa DOL (Self-Holding IEC)
               </div>
-              <div class="schematic-sub">MCB 1P (1-2) • TOR (95-96 / 97-98) • PB OFF (1-2) • PB START (3-4) • Pengunci (13-14)</div>
+              <div class="schematic-sub">-QM2 (1-2) • -FT1 (NC 95-96 / NO 97-98) • -SB1 (NC 1-2) • -SB2 (NO 3-4) • -KM1 (NO 13-14)</div>
             </div>
             <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
           </div>
@@ -1435,9 +1628,9 @@
             <div>
               <div class="schematic-title">
                 <span class="dot-indicator" style="background:#ef4444;"></span>
-                Diagram Daya 3-Fasa DOL (Direct On-Line)
+                Diagram Daya 3-Fasa DOL (IEC 60617 Power Circuit)
               </div>
-              <div class="schematic-sub">MCB 3P (1-3-5 / 2-4-6) • Kontaktor -KM1 • TOR -FT1 Langsung ke U1, V1, W1</div>
+              <div class="schematic-sub">-QM1 (MCB 3P) • -KM1 (Kontaktor 3~) • -FT1 (TOR 3 Kutub) • Motor Induksi M 3~</div>
             </div>
             <span class="voltage-pill mono">3~ 380V / 50Hz</span>
           </div>
@@ -1451,7 +1644,7 @@
                 <span class="dot-indicator" style="background:#f59e0b;"></span>
                 Diagram Kontrol 3-Fasa DOL (Self-Holding + H2 Stop)
               </div>
-              <div class="schematic-sub">TOR (95-96 / 97-98) • PB OFF (1-2) • PB START (3-4) • Pengunci (13-14) • NC (21-22) H2 STOP</div>
+              <div class="schematic-sub">-FT1 (NC 95-96 / NO 97-98) • -SB1 (NC 1-2) • -SB2 (NO 3-4) • -KM1 (NO 13-14 &amp; NC 21-22)</div>
             </div>
             <span class="voltage-pill mono" style="color:#fbbf24;">1~ 220V AC</span>
           </div>
@@ -1462,130 +1655,138 @@
   }
 
   // =========================================================================
-  // 1 & 2. SVG DIAGRAM DAYA STAR-DELTA (-KM1 MAIN, -KM2 STAR, -KM3 DELTA)
+  // 1 & 2. SVG DIAGRAM DAYA STAR-DELTA (STANDAR SIMBOL IEC 60617)
   // =========================================================================
   function getStarDeltaPowerSVG() {
     return `
-    <svg viewBox="0 0 600 560" style="max-width:600px;">
-      <!-- Sumber Utama R, S, T -->
+    <svg viewBox="0 0 610 580" style="max-width:610px;">
+      <!-- Sumber Utama L1, L2, L3 -->
       <text x="90" y="20" fill="#ef4444" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L1 (R)</text>
       <text x="145" y="20" fill="#eab308" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L2 (S)</text>
       <text x="200" y="20" fill="#3b82f6" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">L3 (T)</text>
 
-      <line id="sd-src-r" x1="90" y1="28" x2="90" y2="62" stroke="#ef4444" stroke-width="2.8"/>
-      <line id="sd-src-s" x1="145" y1="28" x2="145" y2="62" stroke="#eab308" stroke-width="2.8"/>
-      <line id="sd-src-t" x1="200" y1="28" x2="200" y2="62" stroke="#3b82f6" stroke-width="2.8"/>
+      <line id="sd-src-r" x1="90" y1="26" x2="90" y2="54" stroke="#ef4444" stroke-width="2.8"/>
+      <line id="sd-src-s" x1="145" y1="26" x2="145" y2="54" stroke="#eab308" stroke-width="2.8"/>
+      <line id="sd-src-t" x1="200" y1="26" x2="200" y2="54" stroke="#3b82f6" stroke-width="2.8"/>
 
-      ${pinTag(90, 52, '1', '#f87171')}
-      ${pinTag(145, 52, '3', '#facc15')}
-      ${pinTag(200, 52, '5', '#60a5fa')}
+      ${pinTag(74, 44, '1', '#f87171')}
+      ${pinTag(129, 44, '3', '#facc15')}
+      ${pinTag(184, 44, '5', '#60a5fa')}
 
-      <!-- MCB 3 Phase -->
+      <!-- SIMBOL IEC MCB 3 PHASE (-QM1) -->
       <g onclick="toggleMCBPwr()" style="cursor:pointer;">
-        <rect x="65" y="62" width="160" height="36" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <text x="14" y="84" fill="#94a3b8" font-size="10.5" font-weight="bold" font-family="monospace">MCB 3P</text>
-        <line id="sd-mcb-r" class="contact-blade" x1="90" y1="92" x2="90" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
-        <line id="sd-mcb-s" class="contact-blade" x1="145" y1="92" x2="145" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
-        <line id="sd-mcb-t" class="contact-blade" x1="200" y1="92" x2="200" y2="68" stroke="#94a3b8" stroke-width="2.8"/>
+        <rect x="65" y="50" width="160" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="34" y="76" fill="#94a3b8" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">-QM1</text>
+        <line x1="76" y1="73" x2="195" y2="73" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+        ${iecMCBPole('sd-mcb-r', 90, 72)}
+        ${iecMCBPole('sd-mcb-s', 145, 72)}
+        ${iecMCBPole('sd-mcb-t', 200, 72)}
       </g>
 
-      ${pinTag(90, 109, '2', '#f87171')}
-      ${pinTag(145, 109, '4', '#facc15')}
-      ${pinTag(200, 109, '6', '#60a5fa')}
+      ${pinTag(74, 102, '2', '#f87171')}
+      ${pinTag(129, 102, '4', '#facc15')}
+      ${pinTag(184, 102, '6', '#60a5fa')}
 
       <!-- Busbar Utama & Percabangan ke -KM3 (Delta Atas 1, 3, 5) -->
-      <line id="sd-bus-r1" x1="90" y1="98" x2="90" y2="210" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-bus-s1" x1="145" y1="98" x2="145" y2="210" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-bus-t1" x1="200" y1="98" x2="200" y2="210" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-bus-r1" x1="90" y1="90" x2="90" y2="202" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-bus-s1" x1="145" y1="90" x2="145" y2="202" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-bus-t1" x1="200" y1="90" x2="200" y2="202" stroke="#23324d" stroke-width="2.8"/>
 
-      <polyline id="sd-bus-r3" points="90,126 455,126 455,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="sd-bus-s3" points="145,142 500,142 500,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="sd-bus-t3" points="200,158 545,158 545,210" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <circle cx="90" cy="122" r="3.5" fill="#ef4444"/>
+      <circle cx="145" cy="138" r="3.5" fill="#eab308"/>
+      <circle cx="200" cy="154" r="3.5" fill="#3b82f6"/>
+
+      <polyline id="sd-bus-r3" points="90,122 455,122 455,202" fill="none" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="sd-bus-s3" points="145,138 500,138 500,202" fill="none" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="sd-bus-t3" points="200,154 545,154 545,202" fill="none" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- ==================== 1. KONTAKTOR MAIN (-KM1) ==================== -->
-      ${pinTag(90, 198, '1/L1', '#38bdf8')}
-      ${pinTag(145, 198, '3/L2', '#38bdf8')}
-      ${pinTag(200, 198, '5/L3', '#38bdf8')}
+      ${pinTag(68, 194, '1/L1', '#38bdf8')}
+      ${pinTag(123, 194, '3/L2', '#38bdf8')}
+      ${pinTag(178, 194, '5/L3', '#38bdf8')}
 
-      <rect x="65" y="210" width="160" height="40" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="16" y="234" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
-      <text x="16" y="246" fill="#64748b" font-size="8.5" font-family="monospace">(Main)</text>
-      <line id="sd-km1-r" class="contact-blade" x1="90" y1="244" x2="90" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km1-s" class="contact-blade" x1="145" y1="244" x2="145" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km1-t" class="contact-blade" x1="200" y1="244" x2="200" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <rect x="65" y="200" width="160" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="34" y="220" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      <text x="34" y="232" fill="#64748b" font-size="8.5" text-anchor="middle" font-family="monospace">(Main)</text>
+      <line x1="76" y1="224" x2="195" y2="224" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+      ${iecPowerContactorPole('sd-km1-r', 90, 220)}
+      ${iecPowerContactorPole('sd-km1-s', 145, 220)}
+      ${iecPowerContactorPole('sd-km1-t', 200, 220)}
 
-      ${pinTag(90, 261, '2/T1', '#38bdf8')}
-      ${pinTag(145, 261, '4/T2', '#38bdf8')}
-      ${pinTag(200, 261, '6/T3', '#38bdf8')}
+      ${pinTag(68, 252, '2/T1', '#38bdf8')}
+      ${pinTag(123, 252, '4/T2', '#38bdf8')}
+      ${pinTag(178, 252, '6/T3', '#38bdf8')}
 
-      <line id="sd-km1-tor-r" x1="90" y1="250" x2="90" y2="305" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-km1-tor-s" x1="145" y1="250" x2="145" y2="305" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-km1-tor-t" x1="200" y1="250" x2="200" y2="305" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-km1-tor-r" x1="90" y1="240" x2="90" y2="294" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-km1-tor-s" x1="145" y1="240" x2="145" y2="294" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-km1-tor-t" x1="200" y1="240" x2="200" y2="294" stroke="#23324d" stroke-width="2.8"/>
 
-      <!-- TOR (-FT1) -->
-      ${pinTag(90, 294, '1/L1', '#fbbf24')}
-      ${pinTag(145, 294, '3/L2', '#fbbf24')}
-      ${pinTag(200, 294, '5/L3', '#fbbf24')}
+      <!-- SIMBOL IEC THERMAL OVERLOAD RELAY (-FT1) -->
+      ${pinTag(68, 286, '1/L1', '#fbbf24')}
+      ${pinTag(123, 286, '3/L2', '#fbbf24')}
+      ${pinTag(178, 286, '5/L3', '#fbbf24')}
 
-      <rect x="65" y="305" width="160" height="36" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="16" y="327" fill="#fbbf24" font-size="10.5" font-weight="bold" font-family="monospace">-FT1</text>
-      <polyline points="86,312 94,319 86,326 90,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
-      <polyline points="141,312 149,319 141,326 145,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
-      <polyline points="196,312 204,319 196,326 200,334" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+      <rect x="65" y="294" width="160" height="36" rx="6" fill="rgba(22,33,54,0.45)" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="34" y="316" fill="#fbbf24" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">-FT1</text>
+      ${iecThermalElement(90, 312)}
+      ${iecThermalElement(145, 312)}
+      ${iecThermalElement(200, 312)}
 
-      ${pinTag(90, 352, '2/T1', '#fbbf24')}
-      ${pinTag(145, 352, '4/T2', '#fbbf24')}
-      ${pinTag(200, 352, '6/T3', '#fbbf24')}
+      ${pinTag(68, 339, '2/T1', '#fbbf24')}
+      ${pinTag(123, 339, '4/T2', '#fbbf24')}
+      ${pinTag(178, 339, '6/T3', '#fbbf24')}
 
       <!-- Ke Terminal Motor U1, V1, W1 -->
-      <line id="sd-u1" x1="90" y1="341" x2="90" y2="448" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-v1" x1="145" y1="341" x2="145" y2="448" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-w1" x1="200" y1="341" x2="200" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-u1" x1="90" y1="330" x2="90" y2="442" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-v1" x1="145" y1="330" x2="145" y2="442" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-w1" x1="200" y1="330" x2="200" y2="442" stroke="#23324d" stroke-width="2.8"/>
 
       <!-- ==================== 2. KONTAKTOR STAR (-KM2) ==================== -->
-      <!-- Jumper Titik Bintang di Atas Pin 1, 3, 5 -->
-      <polyline id="sd-star-top-jump" points="285,210 285,180 375,180 375,210" fill="none" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-star-top-mid" x1="330" y1="180" x2="330" y2="210" stroke="#25334d" stroke-width="2.8"/>
-      <text x="330" y="172" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">Jumper Star (Y)</text>
+      <polyline id="sd-star-top-jump" points="285,202 285,176 375,176 375,202" fill="none" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-star-top-mid" x1="330" y1="176" x2="330" y2="202" stroke="#23324d" stroke-width="2.8"/>
+      <circle cx="330" cy="176" r="3.5" fill="#f59e0b"/>
+      <text x="330" y="168" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">Titik Bintang (Y)</text>
 
-      ${pinTag(285, 198, '1', '#f59e0b')}
-      ${pinTag(330, 198, '3', '#f59e0b')}
-      ${pinTag(375, 198, '5', '#f59e0b')}
+      ${pinTag(270, 194, '1', '#f59e0b')}
+      ${pinTag(315, 194, '3', '#f59e0b')}
+      ${pinTag(360, 194, '5', '#f59e0b')}
 
-      <rect x="262" y="210" width="136" height="40" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <text x="330" y="264" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2 (Star)</text>
-      <line id="sd-km2-1" class="contact-blade" x1="285" y1="244" x2="285" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km2-2" class="contact-blade" x1="330" y1="244" x2="330" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km2-3" class="contact-blade" x1="375" y1="244" x2="375" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <rect x="262" y="200" width="136" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="330" y="268" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2 (Star)</text>
+      <line x1="272" y1="224" x2="370" y2="224" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+      ${iecPowerContactorPole('sd-km2-1', 285, 220)}
+      ${iecPowerContactorPole('sd-km2-2', 330, 220)}
+      ${iecPowerContactorPole('sd-km2-3', 375, 220)}
 
-      ${pinTag(285, 250, '2', '#f59e0b')}
-      ${pinTag(330, 250, '4', '#f59e0b')}
-      ${pinTag(375, 250, '6', '#f59e0b')}
+      ${pinTag(270, 250, '2', '#f59e0b')}
+      ${pinTag(315, 250, '4', '#f59e0b')}
+      ${pinTag(360, 250, '6', '#f59e0b')}
 
       <!-- Jalur Lurus dari Bawah -KM2 (2, 4, 6) ke Terminal Motor W2, U2, V2 -->
-      <line id="sd-w2" x1="285" y1="250" x2="285" y2="448" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-u2" x1="330" y1="250" x2="330" y2="448" stroke="#25334d" stroke-width="2.8"/>
-      <line id="sd-v2" x1="375" y1="250" x2="375" y2="448" stroke="#25334d" stroke-width="2.8"/>
+      <line id="sd-w2" x1="285" y1="240" x2="285" y2="442" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-u2" x1="330" y1="240" x2="330" y2="442" stroke="#23324d" stroke-width="2.8"/>
+      <line id="sd-v2" x1="375" y1="240" x2="375" y2="442" stroke="#23324d" stroke-width="2.8"/>
 
       <!-- ==================== 3. KONTAKTOR DELTA (-KM3) ==================== -->
-      ${pinTag(455, 198, '1', '#f87171')}
-      ${pinTag(500, 198, '3', '#facc15')}
-      ${pinTag(545, 198, '5', '#60a5fa')}
+      ${pinTag(440, 194, '1', '#f87171')}
+      ${pinTag(485, 194, '3', '#facc15')}
+      ${pinTag(530, 194, '5', '#60a5fa')}
 
-      <rect x="432" y="210" width="136" height="40" rx="6" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-      <text x="500" y="264" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3 (Delta)</text>
-      <line id="sd-km3-1" class="contact-blade" x1="455" y1="244" x2="455" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km3-2" class="contact-blade" x1="500" y1="244" x2="500" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
-      <line id="sd-km3-3" class="contact-blade" x1="545" y1="244" x2="545" y2="216" stroke="#94a3b8" stroke-width="2.8"/>
+      <rect x="432" y="200" width="136" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#22c55e" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="500" y="268" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3 (Delta)</text>
+      <line x1="442" y1="224" x2="540" y2="224" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+      ${iecPowerContactorPole('sd-km3-1', 455, 220)}
+      ${iecPowerContactorPole('sd-km3-2', 500, 220)}
+      ${iecPowerContactorPole('sd-km3-3', 545, 220)}
 
-      ${pinTag(455, 250, '2', '#f87171')}
-      ${pinTag(500, 250, '4', '#facc15')}
-      ${pinTag(545, 250, '6', '#60a5fa')}
+      ${pinTag(440, 250, '2', '#f87171')}
+      ${pinTag(485, 250, '4', '#facc15')}
+      ${pinTag(530, 250, '6', '#60a5fa')}
 
       <!-- Jumper Bawah Menyilang (-KM3 ke jalur -KM2): 2->6(V2), 4->4(U2), 6->2(W2) -->
-      <polyline id="sd-jump-2to6" points="455,250 455,310 375,310" fill="none" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="sd-jump-4to4" points="500,250 500,345 330,345" fill="none" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="sd-jump-6to2" points="545,250 545,380 285,380" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <polyline id="sd-jump-2to6" points="455,240 455,310 375,310" fill="none" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="sd-jump-4to4" points="500,240 500,345 330,345" fill="none" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="sd-jump-6to2" points="545,240 545,380 285,380" fill="none" stroke="#23324d" stroke-width="2.5"/>
 
       <circle cx="375" cy="310" r="3.5" fill="#ef4444"/>
       <circle cx="330" cy="345" r="3.5" fill="#eab308"/>
@@ -1593,726 +1794,786 @@
 
       <text x="488" y="398" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">Jumper Silang: 2→6 | 4→4 | 6→2</text>
 
-      <!-- TERMINAL MOTOR 3 FASA (6 TERMINAL) -->
-      <rect x="55" y="448" width="365" height="90" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
+      <!-- SIMBOL MOTOR INDUKSI 3 FASA IEC 60617 -->
+      <rect x="65" y="442" width="335" height="42" rx="8" fill="#0b1120" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="90" cy="442" r="4" fill="#ef4444"/><text x="90" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+      <circle cx="145" cy="442" r="4" fill="#eab308"/><text x="145" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
+      <circle cx="200" cy="442" r="4" fill="#3b82f6"/><text x="200" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
+      <circle cx="285" cy="442" r="4" fill="#3b82f6"/><text x="285" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">W2</text>
+      <circle cx="330" cy="442" r="4" fill="#eab308"/><text x="330" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">U2</text>
+      <circle cx="375" cy="442" r="4" fill="#ef4444"/><text x="375" y="460" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">V2</text>
 
-      <circle cx="90" cy="453" r="4.5" fill="#ef4444"/>
-      <text x="90" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+      <!-- Lingkaran Simbol Motor IEC M 3~ & Ground PE -->
+      <circle cx="232" cy="526" r="32" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="232" y="523" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" font-family="monospace">M</text>
+      <text x="232" y="538" fill="#38bdf8" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">3~</text>
+      <line x1="145" y1="484" x2="215" y2="498" stroke="#475569" stroke-width="1.5"/>
+      <line x1="330" y1="484" x2="249" y2="498" stroke="#475569" stroke-width="1.5"/>
 
-      <circle cx="145" cy="453" r="4.5" fill="#eab308"/>
-      <text x="145" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
-
-      <circle cx="200" cy="453" r="4.5" fill="#3b82f6"/>
-      <text x="200" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
-
-      <circle cx="285" cy="453" r="4.5" fill="#3b82f6"/>
-      <text x="285" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">W2</text>
-
-      <circle cx="330" cy="453" r="4.5" fill="#eab308"/>
-      <text x="330" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U2</text>
-
-      <circle cx="375" cy="453" r="4.5" fill="#ef4444"/>
-      <text x="375" y="472" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">V2</text>
-
-      <!-- Garis Kumparan Internal Motor -->
-      <line x1="90" y1="478" x2="330" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
-      <line x1="145" y1="478" x2="375" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
-      <line x1="200" y1="478" x2="285" y2="495" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2"/>
-
-      <text x="237" y="522" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 3~ (380V / 660V)</text>
+      <!-- Simbol Grounding PE -->
+      <polyline points="264,526 302,526 302,540" fill="none" stroke="#22c55e" stroke-width="2"/>
+      <line x1="292" y1="540" x2="312" y2="540" stroke="#22c55e" stroke-width="2"/>
+      <line x1="295" y1="544" x2="309" y2="544" stroke="#22c55e" stroke-width="2"/>
+      <line x1="298" y1="548" x2="306" y2="548" stroke="#22c55e" stroke-width="2"/>
+      <text x="322" y="530" fill="#22c55e" font-size="9.5" font-weight="bold" font-family="monospace">PE</text>
     </svg>
     `;
   }
 
   // =========================================================================
-  // 1. SVG DIAGRAM KONTROL STAR-DELTA OTOMATIS (TIMER 8-PIN -KT1)
+  // 1. SVG DIAGRAM KONTROL STAR-DELTA OTOMATIS (SIMBOL IEC + NO/NC BADGE)
   // =========================================================================
   function getStarDeltaAutoControlSVG() {
     return `
-    <svg viewBox="0 0 580 560" style="max-width:580px;">
-      <text x="38" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
-      <line id="sda-src" x1="90" y1="28" x2="90" y2="55" stroke="#f97316" stroke-width="2.5"/>
-      ${pinTag(72, 48, '1', '#f97316')}
+    <svg viewBox="0 0 600 580" style="max-width:600px;">
+      <text x="36" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
+      <line id="sda-src" x1="90" y1="26" x2="90" y2="50" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(72, 43, '1', '#f97316')}
 
-      <!-- MCB 1P Kontrol -->
+      <!-- MCB 1P (-QM2) -->
       <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
-        <rect x="74" y="55" width="32" height="28" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <line id="sda-c-mcb" class="contact-blade" x1="90" y1="79" x2="90" y2="59" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="112" y="73" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">MCB 1P</text>
+        <rect x="72" y="50" width="36" height="36" rx="5" fill="rgba(22,33,54,0.5)" stroke="#475569" stroke-width="1.2"/>
+        ${iecMCBPole('sda-c-mcb', 90, 68)}
+        <text x="114" y="72" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">-QM2</text>
       </g>
       ${pinTag(72, 92, '2', '#f97316')}
-      <line id="sda-w-mcb" x1="90" y1="83" x2="90" y2="118" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-mcb" x1="90" y1="86" x2="90" y2="118" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- TOR NC (95-96) & NO (97-98) -->
-      ${pinTag(70, 111, '95', '#fbbf24')}
-      <rect x="74" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="sda-c-tor-nc" class="contact-blade" x1="90" y1="142" x2="90" y2="122" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="112" y="136" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
+      <!-- TOR -FT1 NC (95-96) -->
+      ${pinTag(70, 112, '95', '#fbbf24')}
+      ${stateBadge(126, 121, 'NC')}
+      <rect x="72" y="118" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-tor-nc', 90, 133, 'NC')}
+      <text x="114" y="138" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1</text>
       ${pinTag(70, 155, '96', '#fbbf24')}
 
-      <!-- Cabang Trip H4 (97-98) -->
-      <polyline points="90,102 520,102 520,118" fill="none" stroke="#334155" stroke-width="2"/>
-      ${pinTag(500, 111, '97', '#ef4444')}
-      <rect x="504" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-      <line id="sda-c-tor-no" class="contact-blade" x1="520" y1="142" x2="520" y2="122" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="540" y="136" fill="#ef4444" font-size="8.5" font-family="monospace">FT1(NO)</text>
-      ${pinTag(500, 155, '98', '#ef4444')}
+      <!-- Cabang Trip H4: -FT1 NO (97-98) -->
+      <circle cx="90" cy="102" r="3" fill="#f97316"/>
+      <polyline points="90,102 525,102 525,118" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(505, 112, '97', '#ef4444')}
+      ${stateBadge(558, 121, 'NO')}
+      <rect x="507" y="118" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-tor-no', 525, 133, 'NO')}
+      <text x="546" y="138" fill="#ef4444" font-size="8.5" font-family="monospace">-FT1</text>
+      ${pinTag(505, 155, '98', '#ef4444')}
 
-      <line id="sda-w-trip" x1="520" y1="146" x2="520" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(500, 428, 'X1', '#ef4444')}
-      <circle id="sda-lamp-trip" cx="520" cy="454" r="15" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
-      <text x="520" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
-      ${pinTag(500, 480, 'X2', '#06b6d4')}
-      <line x1="520" y1="469" x2="520" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-trip" x1="525" y1="148" x2="525" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(505, 434, 'X1', '#ef4444')}
+      ${iecPilotLamp('sda-lamp-trip', 525, 456, 'H4', '#ef4444')}
+      ${pinTag(505, 478, 'X2', '#06b6d4')}
+      <line x1="525" y1="470" x2="525" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- PB OFF (1-2) -->
-      <line id="sda-w-tor" x1="90" y1="146" x2="90" y2="182" stroke="#25334d" stroke-width="2.5"/>
+      <!-- PB STOP (-SB1 NC 1-2) -->
+      <line id="sda-w-tor" x1="90" y1="148" x2="90" y2="182" stroke="#23324d" stroke-width="2.5"/>
       ${pinTag(72, 175, '1', '#f87171')}
+      ${stateBadge(126, 185, 'NC')}
       <g onclick="pressStop()" style="cursor:pointer;">
-        <rect x="74" y="182" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-        <line id="sda-c-stop" class="contact-blade" x1="90" y1="206" x2="90" y2="186" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="112" y="200" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">PB OFF</text>
+        <rect x="72" y="182" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+        <polyline points="62,193 62,201 72,197" fill="none" stroke="#f87171" stroke-width="1.5"/>
+        ${iecContactSymbol('sda-c-stop', 90, 197, 'NC')}
+        <text x="114" y="202" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">-SB1</text>
       </g>
       ${pinTag(72, 219, '2', '#f87171')}
 
-      <!-- Busbar Kontrol Setelah PB OFF -->
-      <line id="sda-w-bus" x1="90" y1="210" x2="90" y2="255" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="90,235 260,235 260,255" fill="none" stroke="#334155" stroke-width="2"/>
+      <!-- Busbar Kontrol Setelah -SB1 -->
+      <line id="sda-w-bus" x1="90" y1="212" x2="90" y2="256" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="90,236 260,236 260,256" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- PB START (3-4) -->
-      ${pinTag(72, 248, '3', '#4ade80')}
+      <!-- PB START (-SB2 NO 3-4) -->
+      ${pinTag(72, 249, '3', '#4ade80')}
+      ${stateBadge(126, 259, 'NO')}
       <g onclick="pressStart()" style="cursor:pointer;">
-        <rect x="74" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-        <line id="sda-c-start" class="contact-blade" x1="90" y1="279" x2="90" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="112" y="273" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB START</text>
+        <rect x="72" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+        <polyline points="62,267 62,275 72,271" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+        ${iecContactSymbol('sda-c-start', 90, 271, 'NO')}
+        <text x="114" y="276" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">-SB2</text>
       </g>
-      ${pinTag(72, 292, '4', '#4ade80')}
+      ${pinTag(72, 293, '4', '#4ade80')}
 
-      <!-- Pengunci -KM1 (13-14 NO) -->
-      <line x1="180" y1="235" x2="180" y2="255" stroke="#334155" stroke-width="2"/>
-      ${pinTag(162, 248, '13', '#38bdf8')}
-      <rect x="164" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="sda-c-hold" class="contact-blade" x1="180" y1="279" x2="180" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="201" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
-      ${pinTag(162, 292, '14', '#38bdf8')}
-      <polyline points="180,283 180,305 90,305" fill="none" stroke="#334155" stroke-width="2"/>
+      <!-- Pengunci -KM1 (NO 13-14) -->
+      <line x1="180" y1="236" x2="180" y2="256" stroke="#334155" stroke-width="2"/>
+      ${pinTag(162, 249, '13', '#38bdf8')}
+      ${stateBadge(216, 259, 'NO')}
+      <rect x="162" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-hold', 180, 271, 'NO')}
+      <text x="203" y="276" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(162, 293, '14', '#38bdf8')}
+      <polyline points="180,286 180,306 90,306" fill="none" stroke="#334155" stroke-width="2"/>
 
       <!-- Koil -KM1 & Lampu H1 RUN -->
-      <line id="sda-w-km1" x1="90" y1="283" x2="90" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="90,395 162,395 162,439" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="sda-w-km1" x1="90" y1="286" x2="90" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="90,398 162,398 162,442" fill="none" stroke="#334155" stroke-width="2"/>
 
-      ${pinTag(70, 428, 'A1', '#22c55e')}
-      <rect id="sda-coil-km1" x="65" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="90" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(70, 434, 'A1', '#22c55e')}
+      <rect id="sda-coil-km1" x="65" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="90" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
       ${pinTag(70, 480, 'A2', '#06b6d4')}
-      <line x1="90" y1="470" x2="90" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line x1="90" y1="472" x2="90" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      ${pinTag(143, 428, 'X1', '#22c55e')}
-      <circle id="sda-lamp-run" cx="162" cy="454" r="15" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
-      <text x="162" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
-      ${pinTag(143, 480, 'X2', '#06b6d4')}
-      <line x1="162" y1="469" x2="162" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(144, 434, 'X1', '#22c55e')}
+      ${iecPilotLamp('sda-lamp-run', 162, 456, 'H1', '#22c55e')}
+      ${pinTag(144, 478, 'X2', '#06b6d4')}
+      <line x1="162" y1="470" x2="162" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- Kontak Bantu -KM1 (43-44 NO) untuk Suplai Timer & Star/Delta -->
-      ${pinTag(242, 248, '43', '#38bdf8')}
-      <rect x="244" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="sda-c-aux44" class="contact-blade" x1="260" y1="279" x2="260" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="281" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
-      ${pinTag(242, 292, '44', '#38bdf8')}
+      <!-- Kontak Bantu -KM1 (NO 43-44) untuk Suplai Timer -->
+      ${pinTag(242, 249, '43', '#38bdf8')}
+      ${stateBadge(296, 259, 'NO')}
+      <rect x="242" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-aux44', 260, 271, 'NO')}
+      <text x="283" y="276" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(242, 293, '44', '#38bdf8')}
 
       <!-- Busbar Timer (-KT1) -->
-      <line id="sda-w-aux44" x1="260" y1="283" x2="260" y2="315" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="sda-w-tdr-bus" points="260,305 435,305" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-aux44" x1="260" y1="286" x2="260" y2="315" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="sda-w-tdr-bus" points="260,306 438,306" fill="none" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- Koil Timer -KT1 (Pin 7 & 2) -->
-      ${pinTag(242, 428, '7', '#a78bfa')}
-      <rect id="sda-coil-kt1" x="235" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="260" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KT1</text>
+      <!-- Simbol IEC Koil Timer On-Delay -KT1 (Kotak X di kiri + Timer Live) -->
+      ${pinTag(242, 434, '7', '#a78bfa')}
+      <g>
+        <rect x="225" y="442" width="14" height="30" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.8"/>
+        <line x1="225" y1="442" x2="239" y2="472" stroke="#a78bfa" stroke-width="1.4"/>
+        <line x1="239" y1="442" x2="225" y2="472" stroke="#a78bfa" stroke-width="1.4"/>
+        <rect id="sda-coil-kt1" x="239" y="442" width="46" height="30" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+        <text x="262" y="455" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KT1</text>
+        <text id="sda-kt1-live" x="262" y="467" fill="#a78bfa" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">4.0s</text>
+      </g>
       ${pinTag(242, 480, '2', '#06b6d4')}
-      <line id="sda-w-kt1" x1="260" y1="305" x2="260" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      <line x1="260" y1="470" x2="260" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-kt1" x1="260" y1="306" x2="260" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      <line x1="260" y1="472" x2="260" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- Cabang Star (-KM2): Timer NC (1-4) -> Interlock -KM3 NC (21-22) -> Koil -KM2 & H2 -->
-      <line x1="345" y1="305" x2="345" y2="322" stroke="#334155" stroke-width="2"/>
-      ${pinTag(327, 316, '1', '#f59e0b')}
-      <rect x="329" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#a78bfa" stroke-width="1.5"/>
-      <line id="sda-c-kt1-nc" class="contact-blade" x1="345" y1="346" x2="345" y2="326" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="365" y="340" fill="#c4b5fd" font-size="8.5" font-family="monospace">KT1(NC)</text>
-      ${pinTag(327, 358, '4', '#f59e0b')}
+      <!-- Cabang Star (-KM2): Timer -KT1 NC (1-4) -> Interlock -KM3 NC (21-22) -> Koil -KM2 -->
+      <line x1="348" y1="306" x2="348" y2="322" stroke="#334155" stroke-width="2"/>
+      ${pinTag(330, 316, '1', '#f59e0b')}
+      ${stateBadge(384, 325, 'NC')}
+      <rect x="330" y="322" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#a78bfa" stroke-width="1.2"/>
+      <path d="M 336 333 A 6 6 0 0 0 336 341" fill="none" stroke="#a78bfa" stroke-width="1.4"/>
+      ${iecContactSymbol('sda-c-kt1-nc', 348, 337, 'NC')}
+      <text x="371" y="341" fill="#c4b5fd" font-size="8.5" font-family="monospace">-KT1</text>
+      ${pinTag(330, 359, '4', '#f59e0b')}
 
-      <line id="sda-w-star1" x1="345" y1="350" x2="345" y2="372" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(326, 366, '21', '#4ade80')}
-      <rect x="329" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-      <line id="sda-c-km3-nc" class="contact-blade" x1="345" y1="396" x2="345" y2="376" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="365" y="390" fill="#4ade80" font-size="8.5" font-family="monospace">KM3(NC)</text>
-      ${pinTag(326, 408, '22', '#4ade80')}
+      <line id="sda-w-star1" x1="348" y1="352" x2="348" y2="374" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(329, 368, '21', '#4ade80')}
+      ${stateBadge(384, 377, 'NC')}
+      <rect x="330" y="374" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-km3-nc', 348, 389, 'NC')}
+      <text x="371" y="393" fill="#4ade80" font-size="8.5" font-family="monospace">-KM3</text>
+      ${pinTag(329, 411, '22', '#4ade80')}
 
-      <line id="sda-w-star2" x1="345" y1="400" x2="345" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(325, 428, 'A1', '#f59e0b')}
-      <rect id="sda-coil-km2" x="320" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="345" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
-      ${pinTag(325, 480, 'A2', '#06b6d4')}
-      <line x1="345" y1="470" x2="345" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-star2" x1="348" y1="404" x2="348" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(328, 434, 'A1', '#f59e0b')}
+      <rect id="sda-coil-km2" x="323" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="348" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
+      ${pinTag(328, 480, 'A2', '#06b6d4')}
+      <line x1="348" y1="472" x2="348" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- Lampu H2 STAR -->
-      <polyline points="345,418 392,418 392,442" fill="none" stroke="#334155" stroke-width="1.8"/>
-      <circle id="sda-lamp-star" cx="392" cy="454" r="12" fill="#111a2e" stroke="#f59e0b" stroke-width="1.8"/>
-      <text x="392" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
-      <line x1="392" y1="466" x2="392" y2="525" stroke="#25334d" stroke-width="1.8"/>
+      <polyline points="348,420 394,420 394,442" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <circle id="sda-lamp-star" cx="394" cy="456" r="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="386" y1="448" x2="402" y2="464" stroke="#f59e0b" stroke-width="1.3"/>
+      <line x1="402" y1="448" x2="386" y2="464" stroke="#f59e0b" stroke-width="1.3"/>
+      <text x="394" y="481" fill="#fbbf24" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
+      <line x1="394" y1="468" x2="394" y2="532" stroke="#23324d" stroke-width="1.8"/>
 
-      <!-- Cabang Delta (-KM3): Timer NO (1-3) -> Interlock -KM2 NC (21-22) -> Koil -KM3 & H3 -->
-      <line x1="435" y1="305" x2="435" y2="322" stroke="#334155" stroke-width="2"/>
-      ${pinTag(417, 316, '1', '#38bdf8')}
-      <rect x="419" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#a78bfa" stroke-width="1.5"/>
-      <line id="sda-c-kt1-no" class="contact-blade" x1="435" y1="346" x2="435" y2="326" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="455" y="340" fill="#c4b5fd" font-size="8.5" font-family="monospace">KT1(NO)</text>
-      ${pinTag(417, 358, '3', '#38bdf8')}
+      <!-- Cabang Delta (-KM3): Timer -KT1 NO (1-3) -> Interlock -KM2 NC (21-22) -> Koil -KM3 -->
+      <line x1="438" y1="306" x2="438" y2="322" stroke="#334155" stroke-width="2"/>
+      ${pinTag(420, 316, '1', '#38bdf8')}
+      ${stateBadge(474, 325, 'NO')}
+      <rect x="420" y="322" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#a78bfa" stroke-width="1.2"/>
+      <path d="M 426 333 A 6 6 0 0 0 426 341" fill="none" stroke="#a78bfa" stroke-width="1.4"/>
+      ${iecContactSymbol('sda-c-kt1-no', 438, 337, 'NO')}
+      <text x="461" y="341" fill="#c4b5fd" font-size="8.5" font-family="monospace">-KT1</text>
+      ${pinTag(420, 359, '3', '#38bdf8')}
 
-      <line id="sda-w-delta1" x1="435" y1="350" x2="435" y2="372" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(416, 366, '21', '#f59e0b')}
-      <rect x="419" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="sda-c-km2-nc" class="contact-blade" x1="435" y1="396" x2="435" y2="376" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="455" y="390" fill="#fbbf24" font-size="8.5" font-family="monospace">KM2(NC)</text>
-      ${pinTag(416, 408, '22', '#f59e0b')}
+      <line id="sda-w-delta1" x1="438" y1="352" x2="438" y2="374" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(419, 368, '21', '#f59e0b')}
+      ${stateBadge(474, 377, 'NC')}
+      <rect x="420" y="374" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('sda-c-km2-nc', 438, 389, 'NC')}
+      <text x="461" y="393" fill="#fbbf24" font-size="8.5" font-family="monospace">-KM2</text>
+      ${pinTag(419, 411, '22', '#f59e0b')}
 
-      <line id="sda-w-delta2" x1="435" y1="400" x2="435" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(415, 428, 'A1', '#38bdf8')}
-      <rect id="sda-coil-km3" x="410" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="435" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
-      ${pinTag(415, 480, 'A2', '#06b6d4')}
-      <line x1="435" y1="470" x2="435" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sda-w-delta2" x1="438" y1="404" x2="438" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(418, 434, 'A1', '#38bdf8')}
+      <rect id="sda-coil-km3" x="413" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="438" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
+      ${pinTag(418, 480, 'A2', '#06b6d4')}
+      <line x1="438" y1="472" x2="438" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- Lampu H3 DELTA -->
-      <polyline points="435,418 480,418 480,442" fill="none" stroke="#334155" stroke-width="1.8"/>
-      <circle id="sda-lamp-delta" cx="480" cy="454" r="12" fill="#111a2e" stroke="#38bdf8" stroke-width="1.8"/>
-      <text x="480" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
-      <line x1="480" y1="466" x2="480" y2="525" stroke="#25334d" stroke-width="1.8"/>
+      <polyline points="438,420 482,420 482,442" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <circle id="sda-lamp-delta" cx="482" cy="456" r="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="474" y1="448" x2="490" y2="464" stroke="#38bdf8" stroke-width="1.3"/>
+      <line x1="490" y1="448" x2="474" y2="464" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="482" y="481" fill="#38bdf8" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
+      <line x1="482" y1="468" x2="482" y2="532" stroke="#23324d" stroke-width="1.8"/>
 
       <!-- Rel Netral Bawah -->
-      <line x1="55" y1="525" x2="545" y2="525" stroke="#06b6d4" stroke-width="3"/>
-      <text x="32" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <line x1="55" y1="532" x2="555" y2="532" stroke="#06b6d4" stroke-width="3"/>
+      <text x="32" y="536" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
     </svg>
     `;
   }
 
   // =========================================================================
-  // 2. SVG DIAGRAM KONTROL STAR-DELTA MANUAL (TOMBOL PB2 GANDA)
+  // 2. SVG DIAGRAM KONTROL STAR-DELTA MANUAL (TOMBOL -SB3 GANDA + NO/NC)
   // =========================================================================
   function getStarDeltaManualControlSVG() {
     return `
-    <svg viewBox="0 0 580 560" style="max-width:580px;">
-      <text x="38" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
-      <line id="sdm-src" x1="90" y1="28" x2="90" y2="55" stroke="#f97316" stroke-width="2.5"/>
-      ${pinTag(72, 48, '1', '#f97316')}
+    <svg viewBox="0 0 600 580" style="max-width:600px;">
+      <text x="36" y="22" fill="#f97316" font-size="11.5" font-weight="bold" font-family="monospace">L (220V)</text>
+      <line id="sdm-src" x1="90" y1="26" x2="90" y2="50" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(72, 43, '1', '#f97316')}
 
-      <!-- MCB 1P -->
+      <!-- MCB 1P (-QM2) -->
       <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
-        <rect x="74" y="55" width="32" height="28" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <line id="sdm-c-mcb" class="contact-blade" x1="90" y1="79" x2="90" y2="59" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="112" y="73" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">MCB 1P</text>
+        <rect x="72" y="50" width="36" height="36" rx="5" fill="rgba(22,33,54,0.5)" stroke="#475569" stroke-width="1.2"/>
+        ${iecMCBPole('sdm-c-mcb', 90, 68)}
+        <text x="114" y="72" fill="#94a3b8" font-size="9.5" font-weight="bold" font-family="monospace">-QM2</text>
       </g>
       ${pinTag(72, 92, '2', '#f97316')}
-      <line id="sdm-w-mcb" x1="90" y1="83" x2="90" y2="118" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sdm-w-mcb" x1="90" y1="86" x2="90" y2="118" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- TOR NC (95-96) & NO (97-98) -->
-      ${pinTag(70, 111, '95', '#fbbf24')}
-      <rect x="74" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="sdm-c-tor-nc" class="contact-blade" x1="90" y1="142" x2="90" y2="122" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="112" y="136" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
+      ${pinTag(70, 112, '95', '#fbbf24')}
+      ${stateBadge(126, 121, 'NC')}
+      <rect x="72" y="118" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-tor-nc', 90, 133, 'NC')}
+      <text x="114" y="138" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1</text>
       ${pinTag(70, 155, '96', '#fbbf24')}
 
-      <!-- Cabang Trip H4 (97-98) -->
-      <polyline points="90,102 520,102 520,118" fill="none" stroke="#334155" stroke-width="2"/>
-      ${pinTag(500, 111, '97', '#ef4444')}
-      <rect x="504" y="118" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-      <line id="sdm-c-tor-no" class="contact-blade" x1="520" y1="142" x2="520" y2="122" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="540" y="136" fill="#ef4444" font-size="8.5" font-family="monospace">FT1(NO)</text>
-      ${pinTag(500, 155, '98', '#ef4444')}
+      <!-- Cabang Trip H4 (97-98 NO) -->
+      <circle cx="90" cy="102" r="3" fill="#f97316"/>
+      <polyline points="90,102 525,102 525,118" fill="none" stroke="#334155" stroke-width="2"/>
+      ${pinTag(505, 112, '97', '#ef4444')}
+      ${stateBadge(558, 121, 'NO')}
+      <rect x="507" y="118" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-tor-no', 525, 133, 'NO')}
+      <text x="546" y="138" fill="#ef4444" font-size="8.5" font-family="monospace">-FT1</text>
+      ${pinTag(505, 155, '98', '#ef4444')}
 
-      <line id="sdm-w-trip" x1="520" y1="146" x2="520" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      <circle id="sdm-lamp-trip" cx="520" cy="454" r="15" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
-      <text x="520" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
-      <line x1="520" y1="469" x2="520" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sdm-w-trip" x1="525" y1="148" x2="525" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${iecPilotLamp('sdm-lamp-trip', 525, 456, 'H4', '#ef4444')}
+      <line x1="525" y1="470" x2="525" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- PB OFF (1-2) -->
-      <line id="sdm-w-tor" x1="90" y1="146" x2="90" y2="182" stroke="#25334d" stroke-width="2.5"/>
+      <!-- PB STOP (-SB1 NC 1-2) -->
+      <line id="sdm-w-tor" x1="90" y1="148" x2="90" y2="182" stroke="#23324d" stroke-width="2.5"/>
       ${pinTag(72, 175, '1', '#f87171')}
+      ${stateBadge(126, 185, 'NC')}
       <g onclick="pressStop()" style="cursor:pointer;">
-        <rect x="74" y="182" width="32" height="28" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-        <line id="sdm-c-stop" class="contact-blade" x1="90" y1="206" x2="90" y2="186" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="112" y="200" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">PB OFF</text>
+        <rect x="72" y="182" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+        <polyline points="62,193 62,201 72,197" fill="none" stroke="#f87171" stroke-width="1.5"/>
+        ${iecContactSymbol('sdm-c-stop', 90, 197, 'NC')}
+        <text x="114" y="202" fill="#f87171" font-size="9.5" font-weight="bold" font-family="monospace">-SB1</text>
       </g>
       ${pinTag(72, 219, '2', '#f87171')}
 
-      <!-- Busbar Kontrol Setelah PB OFF -->
-      <line id="sdm-w-bus" x1="90" y1="210" x2="90" y2="255" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="90,235 425,235 425,255" fill="none" stroke="#334155" stroke-width="2"/>
+      <!-- Busbar Kontrol Setelah -SB1 -->
+      <line id="sdm-w-bus" x1="90" y1="212" x2="90" y2="256" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="90,236 435,236 435,256" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- PB1 START (3-4) -->
-      ${pinTag(72, 248, '3', '#4ade80')}
+      <!-- PB1 START (-SB2 NO 3-4) -->
+      ${pinTag(72, 249, '3', '#4ade80')}
+      ${stateBadge(126, 259, 'NO')}
       <g onclick="pressStart()" style="cursor:pointer;">
-        <rect x="74" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-        <line id="sdm-c-start" class="contact-blade" x1="90" y1="279" x2="90" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="112" y="273" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB1 START</text>
+        <rect x="72" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+        <polyline points="62,267 62,275 72,271" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+        ${iecContactSymbol('sdm-c-start', 90, 271, 'NO')}
+        <text x="114" y="276" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">-SB2</text>
       </g>
-      ${pinTag(72, 292, '4', '#4ade80')}
+      ${pinTag(72, 293, '4', '#4ade80')}
 
-      <!-- Pengunci -KM1 (13-14 NO) -->
-      <line x1="185" y1="235" x2="185" y2="255" stroke="#334155" stroke-width="2"/>
-      ${pinTag(167, 248, '13', '#38bdf8')}
-      <rect x="169" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="sdm-c-hold1" class="contact-blade" x1="185" y1="279" x2="185" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="206" y="273" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
-      ${pinTag(167, 292, '14', '#38bdf8')}
-      <polyline points="185,283 185,305 90,305" fill="none" stroke="#334155" stroke-width="2"/>
+      <!-- Pengunci -KM1 (NO 13-14) -->
+      <line x1="185" y1="236" x2="185" y2="256" stroke="#334155" stroke-width="2"/>
+      ${pinTag(167, 249, '13', '#38bdf8')}
+      ${stateBadge(221, 259, 'NO')}
+      <rect x="167" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-hold1', 185, 271, 'NO')}
+      <text x="208" y="276" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(167, 293, '14', '#38bdf8')}
+      <polyline points="185,286 185,306 90,306" fill="none" stroke="#334155" stroke-width="2"/>
 
       <!-- Koil -KM1 & H1 RUN -->
-      <line id="sdm-w-km1" x1="90" y1="283" x2="90" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="90,395 162,395 162,439" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="sdm-w-km1" x1="90" y1="286" x2="90" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="90,398 162,398 162,442" fill="none" stroke="#334155" stroke-width="2"/>
 
-      ${pinTag(70, 428, 'A1', '#22c55e')}
-      <rect id="sdm-coil-km1" x="65" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="90" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(70, 434, 'A1', '#22c55e')}
+      <rect id="sdm-coil-km1" x="65" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="90" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
       ${pinTag(70, 480, 'A2', '#06b6d4')}
-      <line x1="90" y1="470" x2="90" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line x1="90" y1="472" x2="90" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <circle id="sdm-lamp-run" cx="162" cy="454" r="15" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
-      <text x="162" y="458" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
-      <line x1="162" y1="469" x2="162" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${iecPilotLamp('sdm-lamp-run', 162, 456, 'H1', '#22c55e')}
+      <line x1="162" y1="470" x2="162" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- Cabang Star (-KM2): dari jalur -KM1 -> PB2 DELTA (1-2 NC) -> Interlock -KM3 (21-22 NC) -> Koil -KM2 -->
-      <polyline id="sdm-w-star-branch" points="185,305 275,305 275,322" fill="none" stroke="#25334d" stroke-width="2.5"/>
+      <!-- Cabang Star (-KM2): -SB3 DELTA (NC 1-2) -> Interlock -KM3 (NC 21-22) -> Koil -KM2 -->
+      <polyline id="sdm-w-star-branch" points="185,306 275,306 275,322" fill="none" stroke="#23324d" stroke-width="2.5"/>
       ${pinTag(256, 316, '1', '#f59e0b')}
+      ${stateBadge(312, 325, 'NC')}
       <g onclick="pressDelta()" style="cursor:pointer;">
-        <rect x="259" y="322" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-        <line id="sdm-c-pb2-nc" class="contact-blade" x1="275" y1="346" x2="275" y2="326" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="295" y="340" fill="#7dd3fc" font-size="8.5" font-family="monospace">PB2(NC)</text>
+        <rect x="257" y="322" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+        ${iecContactSymbol('sdm-c-pb2-nc', 275, 337, 'NC')}
+        <text x="298" y="341" fill="#7dd3fc" font-size="8.5" font-family="monospace">-SB3</text>
       </g>
-      ${pinTag(256, 358, '2', '#f59e0b')}
+      ${pinTag(256, 359, '2', '#f59e0b')}
 
-      <line id="sdm-w-star1" x1="275" y1="350" x2="275" y2="372" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(255, 366, '21', '#4ade80')}
-      <rect x="259" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-      <line id="sdm-c-km3-nc" class="contact-blade" x1="275" y1="396" x2="275" y2="376" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="295" y="390" fill="#4ade80" font-size="8.5" font-family="monospace">KM3(NC)</text>
-      ${pinTag(255, 408, '22', '#4ade80')}
+      <line id="sdm-w-star1" x1="275" y1="352" x2="275" y2="374" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(255, 368, '21', '#4ade80')}
+      ${stateBadge(312, 377, 'NC')}
+      <rect x="257" y="374" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-km3-nc', 275, 389, 'NC')}
+      <text x="298" y="393" fill="#4ade80" font-size="8.5" font-family="monospace">-KM3</text>
+      ${pinTag(255, 411, '22', '#4ade80')}
 
-      <line id="sdm-w-star2" x1="275" y1="400" x2="275" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(255, 428, 'A1', '#f59e0b')}
-      <rect id="sdm-coil-km2" x="250" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="275" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
+      <line id="sdm-w-star2" x1="275" y1="404" x2="275" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(255, 434, 'A1', '#f59e0b')}
+      <rect id="sdm-coil-km2" x="250" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="275" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM2</text>
       ${pinTag(255, 480, 'A2', '#06b6d4')}
-      <line x1="275" y1="470" x2="275" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line x1="275" y1="472" x2="275" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <circle id="sdm-lamp-star" cx="326" cy="454" r="12" fill="#111a2e" stroke="#f59e0b" stroke-width="1.8"/>
-      <text x="326" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
-      <line x1="326" y1="466" x2="326" y2="525" stroke="#25334d" stroke-width="1.8"/>
+      <circle id="sdm-lamp-star" cx="326" cy="456" r="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="318" y1="448" x2="334" y2="464" stroke="#f59e0b" stroke-width="1.3"/>
+      <line x1="334" y1="448" x2="318" y2="464" stroke="#f59e0b" stroke-width="1.3"/>
+      <text x="326" y="481" fill="#fbbf24" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
+      <line x1="326" y1="468" x2="326" y2="532" stroke="#23324d" stroke-width="1.8"/>
 
-      <!-- Cabang Delta (-KM3): PB2 DELTA (3-4 NO) paralel Pengunci -KM3 (13-14 NO) -> Interlock -KM2 (21-22 NC) -> Koil -KM3 -->
-      ${pinTag(372, 248, '3', '#38bdf8')}
+      <!-- Cabang Delta (-KM3): -SB3 DELTA (NO 3-4) paralel Pengunci -KM3 (NO 13-14) -->
+      ${pinTag(364, 249, '3', '#38bdf8')}
+      ${stateBadge(364, 297, 'NO')}
       <g onclick="pressDelta()" style="cursor:pointer;">
-        <rect x="374" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-        <line id="sdm-c-pb2-no" class="contact-blade" x1="390" y1="279" x2="390" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="368" y="297" fill="#7dd3fc" font-size="8.5" font-family="monospace">PB2(NO)</text>
+        <rect x="364" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+        ${iecContactSymbol('sdm-c-pb2-no', 382, 271, 'NO')}
+        <text x="352" y="274" fill="#7dd3fc" font-size="8.5" text-anchor="end" font-family="monospace">-SB3</text>
       </g>
-      ${pinTag(372, 292, '4', '#38bdf8')}
+      ${pinTag(396, 293, '4', '#38bdf8')}
 
-      <!-- Pengunci -KM3 (13-14 NO) -->
-      ${pinTag(443, 248, '13', '#38bdf8')}
-      <rect x="409" y="255" width="32" height="28" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="sdm-c-hold3" class="contact-blade" x1="425" y1="279" x2="425" y2="259" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="446" y="273" fill="#38bdf8" font-size="8.5" font-family="monospace">-KM3</text>
-      ${pinTag(443, 292, '14', '#38bdf8')}
+      <!-- Pengunci -KM3 (NO 13-14) -->
+      ${pinTag(453, 249, '13', '#38bdf8')}
+      ${stateBadge(484, 259, 'NO')}
+      <rect x="417" y="256" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-hold3', 435, 271, 'NO')}
+      <text x="458" y="276" fill="#38bdf8" font-size="8.5" font-family="monospace">-KM3</text>
+      ${pinTag(453, 293, '14', '#38bdf8')}
 
-      <polyline points="390,283 390,305 425,305 425,283" fill="none" stroke="#334155" stroke-width="2"/>
-      <line id="sdm-w-delta1" x1="410" y1="305" x2="410" y2="372" stroke="#25334d" stroke-width="2.5"/>
+      <polyline points="382,286 382,306 435,306 435,286" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="sdm-w-delta1" x1="412" y1="306" x2="412" y2="374" stroke="#23324d" stroke-width="2.5"/>
 
-      ${pinTag(390, 366, '21', '#f59e0b')}
-      <rect x="394" y="372" width="32" height="28" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="sdm-c-km2-nc" class="contact-blade" x1="410" y1="396" x2="410" y2="376" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="430" y="390" fill="#fbbf24" font-size="8.5" font-family="monospace">KM2(NC)</text>
-      ${pinTag(390, 408, '22', '#f59e0b')}
+      ${pinTag(392, 368, '21', '#f59e0b')}
+      ${stateBadge(448, 377, 'NC')}
+      <rect x="394" y="374" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('sdm-c-km2-nc', 412, 389, 'NC')}
+      <text x="435" y="393" fill="#fbbf24" font-size="8.5" font-family="monospace">-KM2</text>
+      ${pinTag(392, 411, '22', '#f59e0b')}
 
-      <line id="sdm-w-delta2" x1="410" y1="400" x2="410" y2="438" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(390, 428, 'A1', '#38bdf8')}
-      <rect id="sdm-coil-km3" x="385" y="438" width="50" height="32" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="410" y="458" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
-      ${pinTag(390, 480, 'A2', '#06b6d4')}
-      <line x1="410" y1="470" x2="410" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="sdm-w-delta2" x1="412" y1="404" x2="412" y2="442" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(392, 434, 'A1', '#38bdf8')}
+      <rect id="sdm-coil-km3" x="387" y="442" width="50" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="412" y="461" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM3</text>
+      ${pinTag(392, 480, 'A2', '#06b6d4')}
+      <line x1="412" y1="472" x2="412" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <circle id="sdm-lamp-delta" cx="462" cy="454" r="12" fill="#111a2e" stroke="#38bdf8" stroke-width="1.8"/>
-      <text x="462" y="457" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
-      <line x1="462" y1="466" x2="462" y2="525" stroke="#25334d" stroke-width="1.8"/>
+      <circle id="sdm-lamp-delta" cx="464" cy="456" r="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="456" y1="448" x2="472" y2="464" stroke="#38bdf8" stroke-width="1.3"/>
+      <line x1="472" y1="448" x2="456" y2="464" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="464" y="481" fill="#38bdf8" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">H3</text>
+      <line x1="464" y1="468" x2="464" y2="532" stroke="#23324d" stroke-width="1.8"/>
 
       <!-- Rel Netral Bawah -->
-      <line x1="55" y1="525" x2="545" y2="525" stroke="#06b6d4" stroke-width="3"/>
-      <text x="32" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <line x1="55" y1="532" x2="555" y2="532" stroke="#06b6d4" stroke-width="3"/>
+      <text x="32" y="536" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
     </svg>
     `;
   }
 
   // =========================================================================
-  // 3. SVG DIAGRAM DAYA & KONTROL 1 PHASE DOL (LOOPING SERI 3 KUTUB TOR)
+  // 3. SVG DIAGRAM DAYA & KONTROL 1 PHASE DOL (STANDAR IEC 60617 + NO/NC)
   // =========================================================================
   function getDOL1PowerSVG() {
     return `
-    <svg viewBox="0 0 480 560" style="max-width:480px;">
+    <svg viewBox="0 0 490 580" style="max-width:490px;">
       <text x="155" y="22" fill="#ef4444" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L (FASA 220V)</text>
       <text x="275" y="22" fill="#06b6d4" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">N (NETRAL)</text>
 
-      <line id="d1-src-l" x1="155" y1="30" x2="155" y2="75" stroke="#ef4444" stroke-width="3"/>
-      <line id="d1-src-n" x1="275" y1="30" x2="275" y2="75" stroke="#06b6d4" stroke-width="3"/>
+      <line id="d1-src-l" x1="155" y1="28" x2="155" y2="70" stroke="#ef4444" stroke-width="3"/>
+      <line id="d1-src-n" x1="275" y1="28" x2="275" y2="70" stroke="#06b6d4" stroke-width="3"/>
 
-      ${pinTag(155, 62, '1', '#f87171')}
-      ${pinTag(275, 62, '3', '#06b6d4')}
+      ${pinTag(138, 60, '1', '#f87171')}
+      ${pinTag(258, 60, '3', '#06b6d4')}
 
-      <!-- MCB 2P -->
+      <!-- MCB 2P (-QM1) -->
       <g onclick="toggleMCBPwr()" style="cursor:pointer;">
-        <rect x="120" y="75" width="190" height="40" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <text x="55" y="99" fill="#94a3b8" font-size="11" font-weight="bold" font-family="monospace">MCB 2P</text>
-        <line id="d1-mcb-l" class="contact-blade" x1="155" y1="108" x2="155" y2="82" stroke="#94a3b8" stroke-width="3"/>
-        <line id="d1-mcb-n" class="contact-blade" x1="275" y1="108" x2="275" y2="82" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="120" y="68" width="190" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="84" y="94" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-QM1</text>
+        <line x1="135" y1="90" x2="295" y2="90" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+        ${iecMCBPole('d1-mcb-l', 155, 90)}
+        ${iecMCBPole('d1-mcb-n', 275, 90)}
       </g>
 
-      ${pinTag(155, 127, '2', '#f87171')}
-      ${pinTag(275, 127, '4', '#06b6d4')}
+      ${pinTag(138, 121, '2', '#f87171')}
+      ${pinTag(258, 121, '4', '#06b6d4')}
 
-      <line id="d1-mcb-out-l" x1="155" y1="115" x2="155" y2="185" stroke="#25334d" stroke-width="3"/>
-      <line id="d1-mcb-out-n" x1="275" y1="115" x2="275" y2="185" stroke="#25334d" stroke-width="3"/>
+      <line id="d1-mcb-out-l" x1="155" y1="108" x2="155" y2="180" stroke="#23324d" stroke-width="3"/>
+      <line id="d1-mcb-out-n" x1="275" y1="108" x2="275" y2="180" stroke="#23324d" stroke-width="3"/>
 
       <!-- Kontaktor -KM1 -->
-      ${pinTag(155, 173, '1/L1', '#38bdf8')}
-      ${pinTag(275, 173, '3/L2', '#38bdf8')}
+      ${pinTag(133, 171, '1/L1', '#38bdf8')}
+      ${pinTag(253, 171, '3/L2', '#38bdf8')}
 
-      <rect x="120" y="185" width="190" height="44" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="64" y="211" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
-      <line id="d1-km1-l" class="contact-blade" x1="155" y1="221" x2="155" y2="193" stroke="#94a3b8" stroke-width="3"/>
-      <line id="d1-km1-n" class="contact-blade" x1="275" y1="221" x2="275" y2="193" stroke="#94a3b8" stroke-width="3"/>
+      <rect x="120" y="178" width="190" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="84" y="204" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      <line x1="135" y1="202" x2="295" y2="202" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+      ${iecPowerContactorPole('d1-km1-l', 155, 198)}
+      ${iecPowerContactorPole('d1-km1-n', 275, 198)}
 
-      ${pinTag(155, 241, '2/T1', '#38bdf8')}
-      ${pinTag(275, 241, '4/T2', '#38bdf8')}
+      ${pinTag(133, 231, '2/T1', '#38bdf8')}
+      ${pinTag(253, 231, '4/T2', '#38bdf8')}
 
-      <line id="d1-km1-tor-l" x1="155" y1="229" x2="155" y2="295" stroke="#25334d" stroke-width="3"/>
-      <line id="d1-km1-tor-n" x1="275" y1="229" x2="275" y2="295" stroke="#25334d" stroke-width="3"/>
+      <line id="d1-km1-tor-l" x1="155" y1="218" x2="155" y2="288" stroke="#23324d" stroke-width="3"/>
+      <line id="d1-km1-tor-n" x1="275" y1="218" x2="275" y2="288" stroke="#23324d" stroke-width="3"/>
 
-      <!-- TOR 3 Kutub (Looping Seri Kutub 2 & 3 untuk Netral) -->
-      ${pinTag(155, 283, '1/L1', '#fbbf24')}
-      ${pinTag(275, 283, '3/L2', '#fbbf24')}
-      ${pinTag(365, 283, '5/L3', '#fbbf24')}
+      <!-- TOR 3 Elemen Bimetal IEC (Looping Seri Kutub 2 & 3 untuk Netral) -->
+      ${pinTag(133, 279, '1/L1', '#fbbf24')}
+      ${pinTag(253, 279, '3/L2', '#fbbf24')}
+      ${pinTag(343, 279, '5/L3', '#fbbf24')}
 
-      <rect x="120" y="295" width="280" height="42" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="64" y="320" fill="#fbbf24" font-size="11" font-weight="bold" font-family="monospace">-FT1</text>
-      <polyline points="150,304 160,312 150,320 155,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
-      <polyline points="270,304 280,312 270,320 275,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
-      <polyline points="360,304 370,312 360,320 365,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <rect x="120" y="288" width="280" height="38" rx="6" fill="rgba(22,33,54,0.45)" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="84" y="311" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-FT1</text>
+      ${iecThermalElement(155, 307)}
+      ${iecThermalElement(275, 307)}
+      ${iecThermalElement(365, 307)}
 
-      ${pinTag(155, 349, '2/T1', '#fbbf24')}
-      ${pinTag(275, 349, '4/T2', '#fbbf24')}
-      ${pinTag(365, 349, '6/T3', '#fbbf24')}
+      ${pinTag(133, 336, '2/T1', '#fbbf24')}
+      ${pinTag(253, 336, '4/T2', '#fbbf24')}
+      ${pinTag(343, 336, '6/T3', '#fbbf24')}
 
       <!-- Jalur Fasa ke U1 -->
-      <line id="d1-tor-u1" x1="155" y1="337" x2="155" y2="435" stroke="#25334d" stroke-width="3"/>
+      <line id="d1-tor-u1" x1="155" y1="326" x2="155" y2="432" stroke="#23324d" stroke-width="3"/>
 
       <!-- Looping Seri 4/T2 -> 5/L3 -> 6/T3 -> U2 -->
-      <polyline id="d1-tor-loop" points="275,337 275,375 320,375 320,264 365,264 365,295" fill="none" stroke="#25334d" stroke-width="2.5"/>
-      <polyline id="d1-tor-u2" points="365,337 365,402 275,402 275,435" fill="none" stroke="#25334d" stroke-width="3"/>
+      <polyline id="d1-tor-loop" points="275,326 275,368 320,368 320,256 365,256 365,288" fill="none" stroke="#23324d" stroke-width="2.5"/>
+      <polyline id="d1-tor-u2" points="365,326 365,396 275,396 275,432" fill="none" stroke="#23324d" stroke-width="3"/>
+      <text x="330" y="414" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">Looping seri 3 bimetal -FT1</text>
 
-      <text x="330" y="418" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">Looping seri 3 kutub TOR</text>
+      <!-- SIMBOL MOTOR INDUKSI 1 PHASE IEC 60617 -->
+      <rect x="120" y="432" width="190" height="36" rx="8" fill="#0b1120" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="155" cy="432" r="4" fill="#ef4444"/><text x="155" y="452" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U1 (L)</text>
+      <circle cx="275" cy="432" r="4" fill="#06b6d4"/><text x="275" y="452" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U2 (N)</text>
 
-      <!-- Motor Induksi 1 Phase -->
-      <rect x="115" y="435" width="205" height="90" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
-      <circle cx="155" cy="440" r="4.5" fill="#ef4444"/>
-      <text x="155" y="460" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1 (L)</text>
+      <circle cx="215" cy="518" r="32" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="215" y="515" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" font-family="monospace">M</text>
+      <text x="215" y="530" fill="#38bdf8" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">1~</text>
+      <line x1="175" y1="468" x2="198" y2="490" stroke="#475569" stroke-width="1.5"/>
+      <line x1="255" y1="468" x2="232" y2="490" stroke="#475569" stroke-width="1.5"/>
 
-      <circle cx="275" cy="440" r="4.5" fill="#06b6d4"/>
-      <text x="275" y="460" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U2 (N)</text>
-
-      <text x="217" y="502" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 1~ (220V)</text>
+      <polyline points="247,518 285,518 285,532" fill="none" stroke="#22c55e" stroke-width="2"/>
+      <line x1="275" y1="532" x2="295" y2="532" stroke="#22c55e" stroke-width="2"/>
+      <line x1="278" y1="536" x2="292" y2="536" stroke="#22c55e" stroke-width="2"/>
+      <line x1="281" y1="540" x2="289" y2="540" stroke="#22c55e" stroke-width="2"/>
+      <text x="304" y="522" fill="#22c55e" font-size="9.5" font-weight="bold" font-family="monospace">PE</text>
     </svg>
     `;
   }
 
   function getDOL1ControlSVG() {
     return `
-    <svg viewBox="0 0 480 560" style="max-width:480px;">
+    <svg viewBox="0 0 490 580" style="max-width:490px;">
       <text x="45" y="24" fill="#f97316" font-size="12" font-weight="bold" font-family="monospace">L (220V)</text>
-      <line id="d1-c-src" x1="115" y1="30" x2="115" y2="60" stroke="#f97316" stroke-width="2.5"/>
-      ${pinTag(95, 52, '1', '#f97316')}
+      <line id="d1-c-src" x1="115" y1="30" x2="115" y2="56" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(95, 49, '1', '#f97316')}
 
       <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
-        <rect x="97" y="60" width="36" height="30" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <line id="d1-cc-mcb" class="contact-blade" x1="115" y1="86" x2="115" y2="64" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="142" y="79" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">MCB 1P</text>
+        <rect x="97" y="56" width="36" height="36" rx="5" fill="rgba(22,33,54,0.5)" stroke="#475569" stroke-width="1.2"/>
+        ${iecMCBPole('d1-cc-mcb', 115, 74)}
+        <text x="142" y="78" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">-QM2</text>
       </g>
-      ${pinTag(95, 99, '2', '#f97316')}
-      <line id="d1-c-mcb" x1="115" y1="90" x2="115" y2="130" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(95, 98, '2', '#f97316')}
+      <line id="d1-c-mcb" x1="115" y1="92" x2="115" y2="130" stroke="#23324d" stroke-width="2.5"/>
 
+      <!-- TOR -FT1 NC (95-96) -->
       ${pinTag(93, 123, '95', '#fbbf24')}
-      <rect x="97" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="d1-cc-tor-nc" class="contact-blade" x1="115" y1="156" x2="115" y2="134" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="142" y="149" fill="#fbbf24" font-size="10" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
-      ${pinTag(93, 169, '96', '#fbbf24')}
+      ${stateBadge(152, 132, 'NC')}
+      <rect x="97" y="130" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('d1-cc-tor-nc', 115, 145, 'NC')}
+      <text x="140" y="150" fill="#fbbf24" font-size="10" font-weight="bold" font-family="monospace">-FT1</text>
+      ${pinTag(93, 168, '96', '#fbbf24')}
 
-      <!-- Cabang Trip H4 -->
+      <!-- Cabang Trip H4: -FT1 NO (97-98) -->
+      <circle cx="115" cy="112" r="3" fill="#f97316"/>
       <polyline points="115,112 375,112 375,130" fill="none" stroke="#334155" stroke-width="2"/>
       ${pinTag(353, 123, '97', '#ef4444')}
-      <rect x="357" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-      <line id="d1-cc-tor-no" class="contact-blade" x1="375" y1="156" x2="375" y2="134" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="400" y="149" fill="#ef4444" font-size="9.5" font-family="monospace">FT1(NO)</text>
-      ${pinTag(353, 169, '98', '#ef4444')}
+      ${stateBadge(412, 132, 'NO')}
+      <rect x="357" y="130" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+      ${iecContactSymbol('d1-cc-tor-no', 375, 145, 'NO')}
+      <text x="400" y="150" fill="#ef4444" font-size="9.5" font-family="monospace">-FT1</text>
+      ${pinTag(353, 168, '98', '#ef4444')}
 
-      <line id="d1-c-trip" x1="375" y1="160" x2="375" y2="430" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(353, 420, 'X1', '#ef4444')}
-      <circle id="d1-lamp-trip" cx="375" cy="448" r="17" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
-      <text x="375" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
-      ${pinTag(353, 476, 'X2', '#06b6d4')}
-      <line x1="375" y1="465" x2="375" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="d1-c-trip" x1="375" y1="160" x2="375" y2="438" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(353, 430, 'X1', '#ef4444')}
+      ${iecPilotLamp('d1-lamp-trip', 375, 452, 'H4', '#ef4444')}
+      ${pinTag(353, 474, 'X2', '#06b6d4')}
+      <line x1="375" y1="466" x2="375" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- PB OFF -->
-      <line id="d1-c-tor" x1="115" y1="160" x2="115" y2="200" stroke="#25334d" stroke-width="2.5"/>
+      <!-- PB STOP (-SB1 NC 1-2) -->
+      <line id="d1-c-tor" x1="115" y1="160" x2="115" y2="200" stroke="#23324d" stroke-width="2.5"/>
       ${pinTag(95, 193, '1', '#f87171')}
+      ${stateBadge(152, 202, 'NC')}
       <g onclick="pressStop()" style="cursor:pointer;">
-        <rect x="97" y="200" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-        <line id="d1-cc-stop" class="contact-blade" x1="115" y1="226" x2="115" y2="204" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="142" y="219" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">PB OFF</text>
+        <rect x="97" y="200" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+        <polyline points="86,211 86,219 97,215" fill="none" stroke="#f87171" stroke-width="1.5"/>
+        ${iecContactSymbol('d1-cc-stop', 115, 215, 'NC')}
+        <text x="140" y="220" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">-SB1</text>
       </g>
-      ${pinTag(95, 239, '2', '#f87171')}
+      ${pinTag(95, 238, '2', '#f87171')}
 
-      <line id="d1-c-bus" x1="115" y1="230" x2="115" y2="280" stroke="#25334d" stroke-width="2.5"/>
+      <line id="d1-c-bus" x1="115" y1="230" x2="115" y2="280" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- PB START -->
+      <!-- PB START (-SB2 NO 3-4) -->
       ${pinTag(95, 272, '3', '#4ade80')}
+      ${stateBadge(152, 282, 'NO')}
       <g onclick="pressStart()" style="cursor:pointer;">
-        <rect x="97" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-        <line id="d1-cc-start" class="contact-blade" x1="115" y1="306" x2="115" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="142" y="299" fill="#4ade80" font-size="10" font-weight="bold" font-family="monospace">PB START</text>
+        <rect x="97" y="280" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+        <polyline points="86,291 86,299 97,295" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+        ${iecContactSymbol('d1-cc-start', 115, 295, 'NO')}
+        <text x="140" y="300" fill="#4ade80" font-size="10" font-weight="bold" font-family="monospace">-SB2</text>
       </g>
-      ${pinTag(95, 319, '4', '#4ade80')}
+      ${pinTag(95, 318, '4', '#4ade80')}
 
-      <!-- Pengunci -KM1 (13-14) -->
+      <!-- Pengunci -KM1 (NO 13-14) -->
       <polyline points="115,256 235,256 235,280" fill="none" stroke="#334155" stroke-width="2"/>
       ${pinTag(214, 272, '13', '#38bdf8')}
-      <rect x="217" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="d1-cc-hold" class="contact-blade" x1="235" y1="306" x2="235" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="260" y="299" fill="#38bdf8" font-size="10" font-family="monospace">-KM1</text>
-      ${pinTag(214, 319, '14', '#38bdf8')}
+      ${stateBadge(272, 282, 'NO')}
+      <rect x="217" y="280" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('d1-cc-hold', 235, 295, 'NO')}
+      <text x="260" y="300" fill="#38bdf8" font-size="10" font-family="monospace">-KM1</text>
+      ${pinTag(214, 318, '14', '#38bdf8')}
       <polyline points="235,310 235,335 115,335" fill="none" stroke="#334155" stroke-width="2"/>
 
       <!-- Koil -KM1 & Lampu H1 RUN -->
-      <line id="d1-c-coil" x1="115" y1="310" x2="115" y2="430" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="115,380 255,380 255,431" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="d1-c-coil" x1="115" y1="310" x2="115" y2="438" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="115,380 255,380 255,438" fill="none" stroke="#334155" stroke-width="2"/>
 
-      ${pinTag(93, 420, 'A1', '#22c55e')}
-      <rect id="d1-coil-km1" x="87" y="430" width="56" height="36" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="115" y="452" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
-      ${pinTag(93, 476, 'A2', '#06b6d4')}
-      <line x1="115" y1="466" x2="115" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(93, 430, 'A1', '#22c55e')}
+      <rect id="d1-coil-km1" x="87" y="438" width="56" height="32" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="115" y="458" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(93, 478, 'A2', '#06b6d4')}
+      <line x1="115" y1="470" x2="115" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      ${pinTag(234, 420, 'X1', '#22c55e')}
-      <circle id="d1-lamp-run" cx="255" cy="448" r="17" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
-      <text x="255" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
-      ${pinTag(234, 476, 'X2', '#06b6d4')}
-      <line x1="255" y1="465" x2="255" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(234, 430, 'X1', '#22c55e')}
+      ${iecPilotLamp('d1-lamp-run', 255, 452, 'H1', '#22c55e')}
+      ${pinTag(234, 474, 'X2', '#06b6d4')}
+      <line x1="255" y1="466" x2="255" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- Rel Netral Bawah -->
-      <line x1="75" y1="525" x2="415" y2="525" stroke="#06b6d4" stroke-width="3"/>
-      <text x="45" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <line x1="75" y1="532" x2="415" y2="532" stroke="#06b6d4" stroke-width="3"/>
+      <text x="45" y="536" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
     </svg>
     `;
   }
 
   // =========================================================================
-  // 4. SVG DIAGRAM DAYA & KONTROL 3 PHASE DOL (DIRECT ON-LINE 380V)
+  // 4. SVG DIAGRAM DAYA & KONTROL 3 PHASE DOL (STANDAR IEC 60617 + NO/NC)
   // =========================================================================
   function getDOL3PowerSVG() {
     return `
-    <svg viewBox="0 0 480 560" style="max-width:480px;">
+    <svg viewBox="0 0 490 580" style="max-width:490px;">
       <text x="135" y="22" fill="#ef4444" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L1 (R)</text>
       <text x="235" y="22" fill="#eab308" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L2 (S)</text>
       <text x="335" y="22" fill="#3b82f6" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">L3 (T)</text>
 
-      <line id="d3-src-r" x1="135" y1="30" x2="135" y2="75" stroke="#ef4444" stroke-width="3"/>
-      <line id="d3-src-s" x1="235" y1="30" x2="235" y2="75" stroke="#eab308" stroke-width="3"/>
-      <line id="d3-src-t" x1="335" y1="30" x2="335" y2="75" stroke="#3b82f6" stroke-width="3"/>
+      <line id="d3-src-r" x1="135" y1="28" x2="135" y2="70" stroke="#ef4444" stroke-width="3"/>
+      <line id="d3-src-s" x1="235" y1="28" x2="235" y2="70" stroke="#eab308" stroke-width="3"/>
+      <line id="d3-src-t" x1="335" y1="28" x2="335" y2="70" stroke="#3b82f6" stroke-width="3"/>
 
-      ${pinTag(135, 62, '1', '#f87171')}
-      ${pinTag(235, 62, '3', '#facc15')}
-      ${pinTag(335, 62, '5', '#60a5fa')}
+      ${pinTag(118, 60, '1', '#f87171')}
+      ${pinTag(218, 60, '3', '#facc15')}
+      ${pinTag(318, 60, '5', '#60a5fa')}
 
-      <!-- MCB 3 Phase -->
+      <!-- MCB 3 Phase (-QM1) -->
       <g onclick="toggleMCBPwr()" style="cursor:pointer;">
-        <rect x="105" y="75" width="260" height="40" rx="6" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <text x="42" y="99" fill="#94a3b8" font-size="11" font-weight="bold" font-family="monospace">MCB 3P</text>
-        <line id="d3-mcb-r" class="contact-blade" x1="135" y1="108" x2="135" y2="82" stroke="#94a3b8" stroke-width="3"/>
-        <line id="d3-mcb-s" class="contact-blade" x1="235" y1="108" x2="235" y2="82" stroke="#94a3b8" stroke-width="3"/>
-        <line id="d3-mcb-t" class="contact-blade" x1="335" y1="108" x2="335" y2="82" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="105" y="68" width="260" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="72" y="94" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-QM1</text>
+        <line x1="120" y1="90" x2="345" y2="90" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+        ${iecMCBPole('d3-mcb-r', 135, 90)}
+        ${iecMCBPole('d3-mcb-s', 235, 90)}
+        ${iecMCBPole('d3-mcb-t', 335, 90)}
       </g>
 
-      ${pinTag(135, 127, '2', '#f87171')}
-      ${pinTag(235, 127, '4', '#facc15')}
-      ${pinTag(335, 127, '6', '#60a5fa')}
+      ${pinTag(118, 121, '2', '#f87171')}
+      ${pinTag(218, 121, '4', '#facc15')}
+      ${pinTag(318, 121, '6', '#60a5fa')}
 
-      <line id="d3-mcb-out-r" x1="135" y1="115" x2="135" y2="185" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-mcb-out-s" x1="235" y1="115" x2="235" y2="185" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-mcb-out-t" x1="335" y1="115" x2="335" y2="185" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-mcb-out-r" x1="135" y1="108" x2="135" y2="180" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-mcb-out-s" x1="235" y1="108" x2="235" y2="180" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-mcb-out-t" x1="335" y1="108" x2="335" y2="180" stroke="#23324d" stroke-width="3"/>
 
       <!-- Kontaktor Utama -KM1 -->
-      ${pinTag(135, 173, '1/L1', '#38bdf8')}
-      ${pinTag(235, 173, '3/L2', '#38bdf8')}
-      ${pinTag(335, 173, '5/L3', '#38bdf8')}
+      ${pinTag(113, 171, '1/L1', '#38bdf8')}
+      ${pinTag(213, 171, '3/L2', '#38bdf8')}
+      ${pinTag(313, 171, '5/L3', '#38bdf8')}
 
-      <rect x="105" y="185" width="260" height="44" rx="6" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="52" y="211" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace">-KM1</text>
-      <line id="d3-km1-r" class="contact-blade" x1="135" y1="221" x2="135" y2="193" stroke="#94a3b8" stroke-width="3"/>
-      <line id="d3-km1-s" class="contact-blade" x1="235" y1="221" x2="235" y2="193" stroke="#94a3b8" stroke-width="3"/>
-      <line id="d3-km1-t" class="contact-blade" x1="335" y1="221" x2="335" y2="193" stroke="#94a3b8" stroke-width="3"/>
+      <rect x="105" y="178" width="260" height="44" rx="6" fill="rgba(22,33,54,0.45)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="72" y="204" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      <line x1="120" y1="202" x2="345" y2="202" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+      ${iecPowerContactorPole('d3-km1-r', 135, 198)}
+      ${iecPowerContactorPole('d3-km1-s', 235, 198)}
+      ${iecPowerContactorPole('d3-km1-t', 335, 198)}
 
-      ${pinTag(135, 241, '2/T1', '#38bdf8')}
-      ${pinTag(235, 241, '4/T2', '#38bdf8')}
-      ${pinTag(335, 241, '6/T3', '#38bdf8')}
+      ${pinTag(113, 231, '2/T1', '#38bdf8')}
+      ${pinTag(213, 231, '4/T2', '#38bdf8')}
+      ${pinTag(313, 231, '6/T3', '#38bdf8')}
 
-      <line id="d3-km1-tor-r" x1="135" y1="229" x2="135" y2="295" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-km1-tor-s" x1="235" y1="229" x2="235" y2="295" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-km1-tor-t" x1="335" y1="229" x2="335" y2="295" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-km1-tor-r" x1="135" y1="218" x2="135" y2="288" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-km1-tor-s" x1="235" y1="218" x2="235" y2="288" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-km1-tor-t" x1="335" y1="218" x2="335" y2="288" stroke="#23324d" stroke-width="3"/>
 
-      <!-- TOR 3 Kutub Langsung -->
-      ${pinTag(135, 283, '1/L1', '#fbbf24')}
-      ${pinTag(235, 283, '3/L2', '#fbbf24')}
-      ${pinTag(335, 283, '5/L3', '#fbbf24')}
+      <!-- TOR 3 Elemen Bimetal IEC (-FT1) -->
+      ${pinTag(113, 279, '1/L1', '#fbbf24')}
+      ${pinTag(213, 279, '3/L2', '#fbbf24')}
+      ${pinTag(313, 279, '5/L3', '#fbbf24')}
 
-      <rect x="105" y="295" width="260" height="42" rx="6" fill="#162136" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="58" y="320" fill="#fbbf24" font-size="11" font-weight="bold" font-family="monospace">-FT1</text>
-      <polyline points="130,304 140,312 130,320 135,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
-      <polyline points="230,304 240,312 230,320 235,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
-      <polyline points="330,304 340,312 330,320 335,329" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <rect x="105" y="288" width="260" height="38" rx="6" fill="rgba(22,33,54,0.45)" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="72" y="311" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">-FT1</text>
+      ${iecThermalElement(135, 307)}
+      ${iecThermalElement(235, 307)}
+      ${iecThermalElement(335, 307)}
 
-      ${pinTag(135, 349, '2/T1', '#fbbf24')}
-      ${pinTag(235, 349, '4/T2', '#fbbf24')}
-      ${pinTag(335, 349, '6/T3', '#fbbf24')}
+      ${pinTag(113, 336, '2/T1', '#fbbf24')}
+      ${pinTag(213, 336, '4/T2', '#fbbf24')}
+      ${pinTag(313, 336, '6/T3', '#fbbf24')}
 
-      <line id="d3-tor-u1" x1="135" y1="337" x2="135" y2="430" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-tor-v1" x1="235" y1="337" x2="235" y2="430" stroke="#25334d" stroke-width="3"/>
-      <line id="d3-tor-w1" x1="335" y1="337" x2="335" y2="430" stroke="#25334d" stroke-width="3"/>
+      <line id="d3-tor-u1" x1="135" y1="326" x2="135" y2="428" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-tor-v1" x1="235" y1="326" x2="235" y2="428" stroke="#23324d" stroke-width="3"/>
+      <line id="d3-tor-w1" x1="335" y1="326" x2="335" y2="428" stroke="#23324d" stroke-width="3"/>
 
-      <!-- Motor Induksi 3 Fasa -->
-      <rect x="95" y="430" width="280" height="96" rx="12" fill="#0b1120" stroke="#64748b" stroke-width="2"/>
-      <circle cx="135" cy="435" r="4.5" fill="#ef4444"/>
-      <text x="135" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+      <!-- SIMBOL MOTOR INDUKSI 3 FASA IEC 60617 -->
+      <rect x="100" y="428" width="270" height="40" rx="8" fill="#0b1120" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="135" cy="428" r="4" fill="#ef4444"/><text x="135" y="447" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">U1</text>
+      <circle cx="235" cy="428" r="4" fill="#eab308"/><text x="235" y="447" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
+      <circle cx="335" cy="428" r="4" fill="#3b82f6"/><text x="335" y="447" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
+      <text x="235" y="462" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">W2 — U2 — V2 (Jumper Y / Δ)</text>
 
-      <circle cx="235" cy="435" r="4.5" fill="#eab308"/>
-      <text x="235" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">V1</text>
+      <circle cx="235" cy="518" r="32" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="235" y="515" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" font-family="monospace">M</text>
+      <text x="235" y="530" fill="#38bdf8" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace">3~</text>
+      <line x1="235" y1="468" x2="235" y2="486" stroke="#475569" stroke-width="1.5"/>
 
-      <circle cx="335" cy="435" r="4.5" fill="#3b82f6"/>
-      <text x="335" y="454" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">W1</text>
-
-      <line x1="155" y1="474" x2="315" y2="474" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/>
-      <text x="235" y="469" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">W2 — U2 — V2 (Jumper Y / Δ)</text>
-      <text x="235" y="505" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MOTOR INDUKSI 3~ (380V)</text>
+      <polyline points="267,518 305,518 305,532" fill="none" stroke="#22c55e" stroke-width="2"/>
+      <line x1="295" y1="532" x2="315" y2="532" stroke="#22c55e" stroke-width="2"/>
+      <line x1="298" y1="536" x2="312" y2="536" stroke="#22c55e" stroke-width="2"/>
+      <line x1="301" y1="540" x2="309" y2="540" stroke="#22c55e" stroke-width="2"/>
+      <text x="324" y="522" fill="#22c55e" font-size="9.5" font-weight="bold" font-family="monospace">PE</text>
     </svg>
     `;
   }
 
   function getDOL3ControlSVG() {
     return `
-    <svg viewBox="0 0 530 560" style="max-width:530px;">
+    <svg viewBox="0 0 540 580" style="max-width:540px;">
       <text x="45" y="24" fill="#f97316" font-size="12" font-weight="bold" font-family="monospace">L (220V)</text>
-      <line id="d3-c-src" x1="105" y1="30" x2="105" y2="60" stroke="#f97316" stroke-width="2.5"/>
-      ${pinTag(85, 52, '1', '#f97316')}
+      <line id="d3-c-src" x1="105" y1="30" x2="105" y2="56" stroke="#f97316" stroke-width="2.5"/>
+      ${pinTag(85, 49, '1', '#f97316')}
 
       <g onclick="toggleMCBCtrl()" style="cursor:pointer;">
-        <rect x="87" y="60" width="36" height="30" rx="5" fill="#162136" stroke="#475569" stroke-width="1.5"/>
-        <line id="d3-cc-mcb" class="contact-blade" x1="105" y1="86" x2="105" y2="64" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="130" y="79" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">MCB 1P</text>
+        <rect x="87" y="56" width="36" height="36" rx="5" fill="rgba(22,33,54,0.5)" stroke="#475569" stroke-width="1.2"/>
+        ${iecMCBPole('d3-cc-mcb', 105, 74)}
+        <text x="130" y="78" fill="#94a3b8" font-size="10" font-weight="bold" font-family="monospace">-QM2</text>
       </g>
-      ${pinTag(85, 99, '2', '#f97316')}
-      <line id="d3-c-mcb" x1="105" y1="90" x2="105" y2="130" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(85, 98, '2', '#f97316')}
+      <line id="d3-c-mcb" x1="105" y1="92" x2="105" y2="130" stroke="#23324d" stroke-width="2.5"/>
 
+      <!-- TOR -FT1 NC (95-96) -->
       ${pinTag(83, 123, '95', '#fbbf24')}
-      <rect x="87" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="d3-cc-tor-nc" class="contact-blade" x1="105" y1="156" x2="105" y2="134" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="130" y="149" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1 (NC)</text>
-      ${pinTag(83, 169, '96', '#fbbf24')}
+      ${stateBadge(142, 132, 'NC')}
+      <rect x="87" y="130" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('d3-cc-tor-nc', 105, 145, 'NC')}
+      <text x="130" y="150" fill="#fbbf24" font-size="9.5" font-weight="bold" font-family="monospace">-FT1</text>
+      ${pinTag(83, 168, '96', '#fbbf24')}
 
-      <!-- Cabang Trip H4 (97-98) -->
+      <!-- Cabang Trip H4: -FT1 NO (97-98) -->
+      <circle cx="105" cy="112" r="3" fill="#f97316"/>
       <polyline points="105,112 455,112 455,130" fill="none" stroke="#334155" stroke-width="2"/>
       ${pinTag(434, 123, '97', '#ef4444')}
-      <rect x="437" y="130" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-      <line id="d3-cc-tor-no" class="contact-blade" x1="455" y1="156" x2="455" y2="134" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="478" y="149" fill="#ef4444" font-size="9" font-family="monospace">FT1(NO)</text>
-      ${pinTag(434, 169, '98', '#ef4444')}
+      ${stateBadge(492, 132, 'NO')}
+      <rect x="437" y="130" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+      ${iecContactSymbol('d3-cc-tor-no', 455, 145, 'NO')}
+      <text x="480" y="150" fill="#ef4444" font-size="9" font-family="monospace">-FT1</text>
+      ${pinTag(434, 168, '98', '#ef4444')}
 
-      <line id="d3-c-trip" x1="455" y1="160" x2="455" y2="430" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(434, 420, 'X1', '#ef4444')}
-      <circle id="d3-lamp-trip" cx="455" cy="448" r="17" fill="#111a2e" stroke="#ef4444" stroke-width="2"/>
-      <text x="455" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H4</text>
-      ${pinTag(434, 476, 'X2', '#06b6d4')}
-      <line x1="455" y1="465" x2="455" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="d3-c-trip" x1="455" y1="160" x2="455" y2="438" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(434, 430, 'X1', '#ef4444')}
+      ${iecPilotLamp('d3-lamp-trip', 455, 452, 'H4', '#ef4444')}
+      ${pinTag(434, 474, 'X2', '#06b6d4')}
+      <line x1="455" y1="466" x2="455" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      <!-- PB OFF -->
-      <line id="d3-c-tor" x1="105" y1="160" x2="105" y2="200" stroke="#25334d" stroke-width="2.5"/>
+      <!-- PB STOP (-SB1 NC 1-2) -->
+      <line id="d3-c-tor" x1="105" y1="160" x2="105" y2="200" stroke="#23324d" stroke-width="2.5"/>
       ${pinTag(85, 193, '1', '#f87171')}
+      ${stateBadge(142, 202, 'NC')}
       <g onclick="pressStop()" style="cursor:pointer;">
-        <rect x="87" y="200" width="36" height="30" rx="5" fill="#162136" stroke="#ef4444" stroke-width="1.5"/>
-        <line id="d3-cc-stop" class="contact-blade" x1="105" y1="226" x2="105" y2="204" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="130" y="219" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">PB OFF</text>
+        <rect x="87" y="200" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#ef4444" stroke-width="1.2"/>
+        <polyline points="76,211 76,219 87,215" fill="none" stroke="#f87171" stroke-width="1.5"/>
+        ${iecContactSymbol('d3-cc-stop', 105, 215, 'NC')}
+        <text x="130" y="220" fill="#f87171" font-size="10" font-weight="bold" font-family="monospace">-SB1</text>
       </g>
-      ${pinTag(85, 239, '2', '#f87171')}
+      ${pinTag(85, 238, '2', '#f87171')}
 
-      <!-- Busbar Aktif setelah PB OFF -->
-      <line id="d3-c-bus" x1="105" y1="230" x2="105" y2="280" stroke="#25334d" stroke-width="2.5"/>
+      <!-- Busbar Aktif setelah -SB1 -->
+      <line id="d3-c-bus" x1="105" y1="230" x2="105" y2="280" stroke="#23324d" stroke-width="2.5"/>
       <polyline points="105,258 355,258 355,280" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- PB START -->
+      <!-- PB START (-SB2 NO 3-4) -->
       ${pinTag(85, 272, '3', '#4ade80')}
+      ${stateBadge(142, 282, 'NO')}
       <g onclick="pressStart()" style="cursor:pointer;">
-        <rect x="87" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#22c55e" stroke-width="1.5"/>
-        <line id="d3-cc-start" class="contact-blade" x1="105" y1="306" x2="105" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
-        <text x="130" y="299" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">PB START</text>
+        <rect x="87" y="280" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#22c55e" stroke-width="1.2"/>
+        <polyline points="76,291 76,299 87,295" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+        ${iecContactSymbol('d3-cc-start', 105, 295, 'NO')}
+        <text x="130" y="300" fill="#4ade80" font-size="9.5" font-weight="bold" font-family="monospace">-SB2</text>
       </g>
-      ${pinTag(85, 319, '4', '#4ade80')}
+      ${pinTag(85, 318, '4', '#4ade80')}
 
-      <!-- Pengunci -KM1 (13-14 NO) -->
+      <!-- Pengunci -KM1 (NO 13-14) -->
       <line x1="205" y1="258" x2="205" y2="280" stroke="#334155" stroke-width="2"/>
       ${pinTag(185, 272, '13', '#38bdf8')}
-      <rect x="187" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#38bdf8" stroke-width="1.5"/>
-      <line id="d3-cc-hold" class="contact-blade" x1="205" y1="306" x2="205" y2="284" stroke="#94a3b8" stroke-width="2.5"/>
-      <text x="228" y="299" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
-      ${pinTag(185, 319, '14', '#38bdf8')}
+      ${stateBadge(242, 282, 'NO')}
+      <rect x="187" y="280" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#38bdf8" stroke-width="1.2"/>
+      ${iecContactSymbol('d3-cc-hold', 205, 295, 'NO')}
+      <text x="230" y="300" fill="#38bdf8" font-size="9" font-family="monospace">-KM1</text>
+      ${pinTag(185, 318, '14', '#38bdf8')}
       <polyline points="205,310 205,335 105,335" fill="none" stroke="#334155" stroke-width="2"/>
 
       <!-- Koil -KM1 & Lampu H1 RUN -->
-      <line id="d3-c-coil" x1="105" y1="310" x2="105" y2="430" stroke="#25334d" stroke-width="2.5"/>
-      <polyline points="105,380 265,380 265,431" fill="none" stroke="#334155" stroke-width="2"/>
+      <line id="d3-c-coil" x1="105" y1="310" x2="105" y2="438" stroke="#23324d" stroke-width="2.5"/>
+      <polyline points="105,380 265,380 265,438" fill="none" stroke="#334155" stroke-width="2"/>
 
-      ${pinTag(83, 420, 'A1', '#22c55e')}
-      <rect id="d3-coil-km1" x="77" y="430" width="56" height="36" rx="6" fill="#111a2e" stroke="#475569" stroke-width="2"/>
-      <text x="105" y="452" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
-      ${pinTag(83, 476, 'A2', '#06b6d4')}
-      <line x1="105" y1="466" x2="105" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(83, 430, 'A1', '#22c55e')}
+      <rect id="d3-coil-km1" x="77" y="438" width="56" height="32" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="105" y="458" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">-KM1</text>
+      ${pinTag(83, 478, 'A2', '#06b6d4')}
+      <line x1="105" y1="470" x2="105" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
-      ${pinTag(244, 420, 'X1', '#22c55e')}
-      <circle id="d3-lamp-run" cx="265" cy="448" r="17" fill="#111a2e" stroke="#22c55e" stroke-width="2"/>
-      <text x="265" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H1</text>
-      ${pinTag(244, 476, 'X2', '#06b6d4')}
-      <line x1="265" y1="465" x2="265" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      ${pinTag(244, 430, 'X1', '#22c55e')}
+      ${iecPilotLamp('d3-lamp-run', 265, 452, 'H1', '#22c55e')}
+      ${pinTag(244, 474, 'X2', '#06b6d4')}
+      <line x1="265" y1="466" x2="265" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- Cabang Lampu H2 STOP/STANDBY lewat NC -KM1 (21-22) -->
       ${pinTag(335, 272, '21', '#fbbf24')}
-      <rect x="337" y="280" width="36" height="30" rx="5" fill="#162136" stroke="#f59e0b" stroke-width="1.5"/>
-      <line id="d3-cc-km1-nc" class="contact-blade" x1="355" y1="306" x2="355" y2="284" stroke="#22c55e" stroke-width="2.5"/>
-      <text x="378" y="299" fill="#fbbf24" font-size="8.5" font-family="monospace">KM1(NC)</text>
-      ${pinTag(335, 319, '22', '#fbbf24')}
+      ${stateBadge(392, 282, 'NC')}
+      <rect x="337" y="280" width="36" height="30" rx="5" fill="rgba(22,33,54,0.5)" stroke="#f59e0b" stroke-width="1.2"/>
+      ${iecContactSymbol('d3-cc-km1-nc', 355, 295, 'NC')}
+      <text x="380" y="300" fill="#fbbf24" font-size="8.5" font-family="monospace">-KM1</text>
+      ${pinTag(335, 318, '22', '#fbbf24')}
 
-      <line id="d3-c-stop-lamp" x1="355" y1="310" x2="355" y2="430" stroke="#25334d" stroke-width="2.5"/>
-      ${pinTag(334, 420, 'X1', '#fbbf24')}
-      <circle id="d3-lamp-stop" cx="355" cy="448" r="17" fill="#111a2e" stroke="#f59e0b" stroke-width="2"/>
-      <text x="355" y="452" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">H2</text>
-      ${pinTag(334, 476, 'X2', '#06b6d4')}
-      <line x1="355" y1="465" x2="355" y2="525" stroke="#25334d" stroke-width="2.5"/>
+      <line id="d3-c-stop-lamp" x1="355" y1="310" x2="355" y2="438" stroke="#23324d" stroke-width="2.5"/>
+      ${pinTag(334, 430, 'X1', '#fbbf24')}
+      ${iecPilotLamp('d3-lamp-stop', 355, 452, 'H2', '#f59e0b')}
+      ${pinTag(334, 474, 'X2', '#06b6d4')}
+      <line x1="355" y1="466" x2="355" y2="532" stroke="#23324d" stroke-width="2.5"/>
 
       <!-- Rel Netral Bawah -->
-      <line x1="65" y1="525" x2="490" y2="525" stroke="#06b6d4" stroke-width="3"/>
-      <text x="38" y="529" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
+      <line x1="65" y1="532" x2="495" y2="532" stroke="#06b6d4" stroke-width="3"/>
+      <text x="38" y="536" fill="#06b6d4" font-size="12" font-weight="bold" font-family="monospace">N</text>
     </svg>
     `;
   }
@@ -2377,7 +2638,6 @@
     setWire('sd-jump-4to4', deltaFlow, '#eab308');
     setWire('sd-jump-6to2', deltaFlow, '#3b82f6');
 
-    // Kabel ke W2, U2, V2 menyala saat Star (Amber) atau Delta (Warna Fasa Silang)
     if (deltaFlow) {
       setWire('sd-w2', true, '#3b82f6');
       setWire('sd-u2', true, '#eab308');
@@ -2470,7 +2730,6 @@
     setWire('d1-tor-loop', flow, '#06b6d4');
     setWire('d1-tor-u2', flow, '#06b6d4');
 
-    // Control
     setWire('d1-c-src', true, '#f97316');
     setContact('d1-cc-mcb', state.mcbCtrl);
     setWire('d1-c-mcb', state.mcbCtrl, '#f97316');
@@ -2522,7 +2781,6 @@
     setWire('d3-tor-v1', flow, '#eab308');
     setWire('d3-tor-w1', flow, '#3b82f6');
 
-    // Control
     setWire('d3-c-src', true, '#f97316');
     setContact('d3-cc-mcb', state.mcbCtrl);
     setWire('d3-c-mcb', state.mcbCtrl, '#f97316');
@@ -2548,12 +2806,12 @@
   }
 
   // =========================================================================
-  // DOKUMENTASI TEKNIS, RUMUS & TABEL NOMOR PIN IEC
+  // DOKUMENTASI TEKNIS, RUMUS & TABEL NOMOR PIN IEC 60617
   // =========================================================================
   function renderDocumentation() {
     const docs = {
       auto: {
-        title: "1. Penjelasan Teknis & Standar Pin IEC: Rangkaian Star-Delta Otomatis (TDR)",
+        title: "1. Penjelasan Teknis & Standar Simbol IEC 60617: Rangkaian Star-Delta Otomatis (-KT1)",
         purpose: "Metode pengasutan (starting) motor induksi 3-fasa berdaya menengah hingga besar (> 5.5 kW) yang menurunkan lonjakan arus start menjadi 1/3 dari arus DOL. Pada tahap awal, kumparan motor dihubungkan Bintang (Star / Y) selama waktu tunda Timer (-KT1), kemudian berpindah otomatis ke hubungan Segitiga (Delta / Δ) untuk menghasilkan torsi dan daya penuh.",
         formulas: [
           { label: "Tegangan Kumparan Star", val: "Vp = VL / √3 = 380V / 1.732 = 220V" },
@@ -2562,67 +2820,67 @@
           { label: "Tegangan Kumparan Delta", val: "Vp = VL = 380V Penuh (100% Daya)" }
         ],
         steps: [
-          { title: "1. Susunan Daya (-KM1, -KM2 Star, -KM3 Delta)", text: "-KM1 menyuplai U1, V1, W1 melewati TOR (-FT1). -KM2 (Star) memiliki jumper titik bintang di pin atas 1-3-5 dan pin bawah 2-4-6 turun lurus ke W2, U2, V2. -KM3 (Delta) mengambil fasa R, S, T dari atas (1-3-5) dan di-jumper menyilang di bawah (2→6, 4→4, 6→2)." },
-          { title: "2. Tahap Asut Star (-KM1 + -KM2 + -KT1)", text: "Saat PB START (3-4) ditekan, koil -KM1 (A1-A2) aktif dan mengunci lewat kontak NO 13-14. Kontak bantu 43-44 menyuplai koil Timer -KT1 (pin 7-2) serta mengalirkan arus melalui kontak Time-Delay NC (1-4) dan interlock -KM3 (21-22) ke koil Star -KM2." },
-          { title: "3. Perpindahan Otomatis ke Delta (-KM1 + -KM3)", text: "Setelah hitungan Timer -KT1 habis, kontak NC (1-4) membuka sehingga -KM2 lepas, dan kontak NO (1-3) menutup mengalirkan arus melewati interlock -KM2 (21-22) menuju koil Delta -KM3." },
-          { title: "4. Pengaman Interlock Ganda (21-22)", text: "Kontak NC 21-22 dari -KM3 dipasang seri sebelum koil -KM2, dan NC 21-22 dari -KM2 dipasang seri sebelum koil -KM3 agar kedua kontaktor tidak pernah bekerja bersamaan (mencegah hubung singkat antar fasa)." }
+          { title: "1. Susunan Daya (-QM1, -KM1, -FT1, -KM2 Star, -KM3 Delta)", text: "-KM1 menyuplai U1, V1, W1 melewati elemen bimetal -FT1. -KM2 (Star) memiliki jumper titik bintang di pin atas 1-3-5 dan pin bawah 2-4-6 turun lurus ke W2, U2, V2. -KM3 (Delta) mengambil fasa R, S, T dari atas (1-3-5) dan di-jumper menyilang di bawah (2→6, 4→4, 6→2)." },
+          { title: "2. Tahap Asut Star (-KM1 + -KM2 + -KT1)", text: "Saat tombol START -SB2 (NO 3-4) ditekan, koil -KM1 (A1-A2) aktif dan mengunci lewat kontak NO 13-14. Kontak bantu NO 43-44 menyuplai koil Timer -KT1 (pin 7-2) serta mengalirkan arus melalui kontak Time-Delay NC (1-4) dan interlock -KM3 (NC 21-22) ke koil Star -KM2." },
+          { title: "3. Perpindahan Otomatis ke Delta (-KM1 + -KM3)", text: "Setelah hitungan Timer -KT1 habis, kontak NC (1-4) membuka sehingga -KM2 lepas, dan kontak NO (1-3) menutup mengalirkan arus melewati interlock -KM2 (NC 21-22) menuju koil Delta -KM3." },
+          { title: "4. Pengaman Interlock Ganda (NC 21-22)", text: "Kontak NC 21-22 dari -KM3 dipasang seri sebelum koil -KM2, dan NC 21-22 dari -KM2 dipasang seri sebelum koil -KM3 agar kedua kontaktor tidak pernah bekerja bersamaan (mencegah hubung singkat antar fasa)." }
         ],
         rows: [
-          { comp: "MCB 3P & 1P", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pemutus beban dan proteksi hubung singkat jalur 380V & 220V." },
-          { comp: "-KM1 (Main)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Bantu: 13-14, 43-44 | A1-A2", desc: "Kontaktor utama penyuplai U1, V1, W1 dan pengunci kontrol." },
+          { comp: "-QM1 & -QM2 (MCB)", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pemutus beban & proteksi hubung singkat simbol X IEC 60617." },
+          { comp: "-KM1 (Main)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NO: 13-14, 43-44 | A1-A2", desc: "Kontaktor utama penyuplai U1, V1, W1 dan pengunci kontrol." },
           { comp: "-KM2 (Star)", pins: "Daya: 1-3-5 (Jumper Y), 2-4-6 → W2,U2,V2 | NC: 21-22 | A1-A2", desc: "Menyatukan titik netral kumparan motor saat periode asut." },
           { comp: "-KM3 (Delta)", pins: "Daya: 1-3-5 (R,S,T), 2→6, 4→4, 6→2 | NC: 21-22 | A1-A2", desc: "Menghubungkan kumparan motor secara segitiga 380V penuh." },
           { comp: "-KT1 (Timer 8-Pin)", pins: "Koil: 7 (+) & 2 (-) | Common: 1 | NC: 4 | NO: 3", desc: "Pengatur waktu tunda perpindahan otomatis dari Star ke Delta." },
-          { comp: "-FT1 (TOR)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Kontrol: 95-96 (NC), 97-98 (NO)", desc: "Proteksi beban lebih termal yang memutus seluruh kontrol saat trip." }
+          { comp: "-FT1 (TOR)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NC: 95-96 | NO: 97-98", desc: "Proteksi beban lebih termal yang memutus seluruh kontrol saat trip." }
         ]
       },
       manual: {
-        title: "2. Penjelasan Teknis & Standar Pin IEC: Rangkaian Star-Delta Manual (PB2 Ganda)",
-        purpose: "Memiliki susunan rangkaian daya yang identik dengan Star-Delta Otomatis, namun perpindahan dari mode Bintang (Star) ke Segitiga (Delta) dikendalikan secara manual oleh operator menggunakan tombol tekan ganda PB2 DELTA setelah operator mendengar/melihat putaran motor stabil.",
+        title: "2. Penjelasan Teknis & Standar Simbol IEC 60617: Rangkaian Star-Delta Manual (-SB3 Ganda)",
+        purpose: "Memiliki susunan rangkaian daya yang identik dengan Star-Delta Otomatis, namun perpindahan dari mode Bintang (Star) ke Segitiga (Delta) dikendalikan secara manual oleh operator menggunakan tombol tekan ganda -SB3 DELTA setelah operator mendengar/melihat putaran motor stabil.",
         formulas: [
-          { label: "Tegangan Kumparan Star", val: "Vp = 380V / √3 = 220V (Saat PB1 START)" },
+          { label: "Tegangan Kumparan Star", val: "Vp = 380V / √3 = 220V (Saat -SB2 START)" },
           { label: "Arus Start Star", val: "I_star = 33.3% × I_DOL" },
           { label: "Syarat Pindah Delta", val: "Putaran motor mencapai ~80–85% RPM nominal" },
-          { label: "Tegangan Kumparan Delta", val: "Vp = 380V Penuh (Setelah PB2 DELTA ditekan)" }
+          { label: "Tegangan Kumparan Delta", val: "Vp = 380V Penuh (Setelah -SB3 DELTA ditekan)" }
         ],
         steps: [
-          { title: "1. Tombol PB1 START (Menyalakan Main & Star)", text: "Menekan PB1 START (3-4) menyalakan koil -KM1 (dikunci 13-14) sekaligus mengalirkan arus melalui tombol PB2 (NC 1-2) dan interlock -KM3 (NC 21-22) ke koil Star -KM2." },
-          { title: "2. Fungsi Tombol Ganda PB2 DELTA (Break-Before-Make)", text: "Tombol PB2 memiliki 1 blok kontak NC (1-2) dan 1 blok kontak NO (3-4) pada satu poros mekanis. Saat ditekan, kontak NC (1-2) membuka lebih dulu untuk memutus koil Star -KM2." },
-          { title: "3. Penguncian Mode Delta (-KM3 13-14)", text: "Pada saat yang sama, kontak NO PB2 (3-4) menutup mengalirkan arus ke koil Delta -KM3 (melewati interlock -KM2 NC 21-22) dan dikunci oleh kontak bantu -KM3 (13-14)." },
-          { title: "4. Tombol PB OFF (1-2) & Proteksi TOR", text: "Menekan PB OFF (1-2) atau terjadinya overload (-FT1 95-96 terbuka) akan menghentikan motor dan mereset rangkaian kembali ke posisi awal." }
+          { title: "1. Tombol START -SB2 (Menyalakan Main & Star)", text: "Menekan tombol START -SB2 (NO 3-4) menyalakan koil -KM1 (dikunci NO 13-14) sekaligus mengalirkan arus melalui tombol -SB3 (NC 1-2) dan interlock -KM3 (NC 21-22) ke koil Star -KM2." },
+          { title: "2. Fungsi Tombol Ganda -SB3 DELTA (Break-Before-Make)", text: "Tombol -SB3 memiliki 1 blok kontak NC (1-2) dan 1 blok kontak NO (3-4) pada satu poros mekanis. Saat ditekan, kontak NC (1-2) membuka lebih dulu untuk memutus koil Star -KM2." },
+          { title: "3. Penguncian Mode Delta (-KM3 NO 13-14)", text: "Pada saat yang sama, kontak NO -SB3 (3-4) menutup mengalirkan arus ke koil Delta -KM3 (melewati interlock -KM2 NC 21-22) dan dikunci oleh kontak bantu -KM3 (NO 13-14)." },
+          { title: "4. Tombol STOP -SB1 (NC 1-2) & Proteksi -FT1", text: "Menekan tombol STOP -SB1 (NC 1-2) atau terjadinya overload (-FT1 NC 95-96 terbuka) akan menghentikan motor dan mereset rangkaian kembali ke posisi awal." }
         ],
         rows: [
-          { comp: "PB1 START", pins: "3 - 4 (NO)", desc: "Menjalankan kontaktor utama -KM1 dan kontaktor bintang -KM2." },
-          { comp: "PB2 DELTA", pins: "1 - 2 (NC) & 3 - 4 (NO) — Blok Ganda", desc: "Memutus jalur Star (1-2) sekaligus menghubungkan jalur Delta (3-4)." },
+          { comp: "-SB2 (START)", pins: "3 - 4 (NO)", desc: "Menjalankan kontaktor utama -KM1 dan kontaktor bintang -KM2." },
+          { comp: "-SB3 (DELTA)", pins: "1 - 2 (NC) & 3 - 4 (NO) — Blok Ganda", desc: "Memutus jalur Star (NC 1-2) sekaligus menghubungkan jalur Delta (NO 3-4)." },
           { comp: "-KM2 (Star)", pins: "Daya: 1-3-5 (Jumper Y), 2-4-6 | Interlock NC: 21-22 | Koil: A1-A2", desc: "Kontaktor mode bintang yang terkunci oleh interlock NC -KM3." },
-          { comp: "-KM3 (Delta)", pins: "Daya: 1-3-5, 2-4-6 (Silang) | Pengunci: 13-14 | NC: 21-22 | A1-A2", desc: "Kontaktor mode segitiga yang mengunci sendiri setelah PB2 dilepas." },
-          { comp: "-FT1 & PB OFF", pins: "TOR: 95-96 (NC), 97-98 (NO) | PB OFF: 1-2 (NC)", desc: "Pemutus darurat manual dan pengaman arus lebih otomatis." }
+          { comp: "-KM3 (Delta)", pins: "Daya: 1-3-5, 2-4-6 (Silang) | NO: 13-14 | NC: 21-22 | A1-A2", desc: "Kontaktor mode segitiga yang mengunci sendiri setelah -SB3 dilepas." },
+          { comp: "-FT1 & -SB1", pins: "TOR: 95-96 (NC), 97-98 (NO) | STOP -SB1: 1-2 (NC)", desc: "Pemutus darurat manual dan pengaman arus lebih otomatis." }
         ]
       },
       dol: {
-        title: "3. Penjelasan Teknis & Standar Pin IEC: Rangkaian 1 Phase DOL (Direct On-Line)",
-        purpose: "Rangkaian pengasutan langsung untuk motor induksi 1-fasa 220V AC (seperti pompa air industri kecil, blower, atau kompresor) menggunakan MCB 2-Kutub, Kontaktor Magnetik -KM1, dan Thermal Overload Relay (-FT1) dengan teknik looping seri 3 kutub.",
+        title: "3. Penjelasan Teknis & Standar Simbol IEC 60617: Rangkaian 1 Phase DOL (Direct On-Line)",
+        purpose: "Rangkaian pengasutan langsung untuk motor induksi 1-fasa 220V AC (seperti pompa air industri kecil, blower, atau kompresor) menggunakan MCB 2-Kutub (-QM1), Kontaktor Magnetik -KM1, dan Thermal Overload Relay (-FT1) dengan teknik looping seri 3 elemen bimetal.",
         formulas: [
           { label: "Tegangan Kerja", val: "V = 220V AC (1 Fasa + Netral)" },
           { label: "Daya Nyata / Aktif", val: "P = V × I × cos φ (Watt)" },
           { label: "Arus Start DOL", val: "I_start = 5× s/d 7× Arus Nominal (In)" },
-          { label: "Teknik TOR 1-Fasa", val: "3 Kutub TOR di-seri agar bimetal seimbang" }
+          { label: "Teknik TOR 1-Fasa", val: "3 Elemen Bimetal di-seri agar seimbang" }
         ],
         steps: [
-          { title: "1. Teknik Looping Seri 3 Kutub TOR (-FT1)", text: "TOR standar industri memiliki 3 elemen bimetal (untuk R, S, T) yang dilengkapi fitur differential phase-loss protection. Jika hanya 2 kutub dialiri arus, TOR akan membaca seolah-olah terjadi hilang fasa dan trip prematur. Oleh karena itu, Netral dari 4/T2 di-jumper masuk ke 5/L3 dan keluar di 6/T3 menuju terminal U2." },
-          { title: "2. Rangkaian Kontrol Self-Holding (13-14)", text: "Saat PB START (3-4) ditekan sesaat, koil -KM1 (A1-A2) mendapat tegangan 220V dan menutup kontak bantu NO 13-14 yang diparalel dengan tombol Start sehingga motor tetap berjalan meski tombol dilepas." },
-          { title: "3. Pemutusan Rangkaian (PB OFF)", text: "Menekan tombol PB OFF (NC 1-2) memutus aliran listrik ke koil -KM1 dan kontak pengunci 13-14 sehingga motor berhenti." },
+          { title: "1. Teknik Looping Seri 3 Elemen Bimetal -FT1", text: "TOR standar industri memiliki 3 elemen bimetal (untuk R, S, T) yang dilengkapi fitur differential phase-loss protection. Jika hanya 2 kutub dialiri arus, TOR akan membaca seolah-olah terjadi hilang fasa dan trip prematur. Oleh karena itu, Netral dari 4/T2 di-jumper masuk ke 5/L3 dan keluar di 6/T3 menuju terminal U2." },
+          { title: "2. Rangkaian Kontrol Self-Holding (NO 13-14)", text: "Saat START -SB2 (NO 3-4) ditekan sesaat, koil -KM1 (A1-A2) mendapat tegangan 220V dan menutup kontak bantu NO 13-14 yang diparalel dengan tombol Start sehingga motor tetap berjalan meski tombol dilepas." },
+          { title: "3. Pemutusan Rangkaian (STOP -SB1)", text: "Menekan tombol STOP -SB1 (NC 1-2) memutus aliran listrik ke koil -KM1 dan kontak pengunci NO 13-14 sehingga motor berhenti." },
           { title: "4. Indikator Trip (H4)", text: "Bila terjadi beban berlebih, kontak NC 95-96 membuka (mematikan motor) dan kontak NO 97-98 menutup menyalakan lampu merah H4 TRIP." }
         ],
         rows: [
-          { comp: "MCB 2P & 1P", pins: "Daya 2P: 1-2 (Fasa), 3-4 (Netral) | Kontrol 1P: 1-2", desc: "Memutus Fasa dan Netral secara bersamaan pada sisi daya 1-fasa." },
-          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1 (L), 3/L2-4/T2 (N) | Pengunci: 13-14 | Koil: A1-A2", desc: "Saklar elektromagnetik utama beserta kontak pengunci." },
-          { comp: "-FT1 (TOR Looping)", pins: "Fasa: 1/L1-2/T1 → U1 | Netral: 3/L2-4/T2 → 5/L3-6/T3 → U2", desc: "Menyamakan beban panas pada ketiga bimetal TOR." },
-          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol pengendali manual Stop dan Start." }
+          { comp: "-QM1 & -QM2 (MCB)", pins: "Daya 2P: 1-2 (Fasa), 3-4 (Netral) | Kontrol 1P: 1-2", desc: "Memutus Fasa dan Netral secara bersamaan pada sisi daya 1-fasa." },
+          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1 (L), 3/L2-4/T2 (N) | NO: 13-14 | Koil: A1-A2", desc: "Saklar elektromagnetik utama beserta kontak pengunci." },
+          { comp: "-FT1 (TOR Looping)", pins: "Fasa: 1/L1-2/T1 → U1 | Netral: 3/L2-4/T2 → 5/L3-6/T3 → U2", desc: "Menyamakan beban panas pada ketiga elemen bimetal TOR." },
+          { comp: "-SB1 & -SB2", pins: "STOP -SB1: 1 - 2 (NC) | START -SB2: 3 - 4 (NO)", desc: "Tombol pengendali manual Stop dan Start standar IEC." }
         ]
       },
       dol3: {
-        title: "4. Penjelasan Teknis & Standar Pin IEC: Rangkaian 3 Phase DOL (Direct On-Line)",
+        title: "4. Penjelasan Teknis & Standar Simbol IEC 60617: Rangkaian 3 Phase DOL (Direct On-Line)",
         purpose: "Rangkaian Direct On-Line (DOL) 3-fasa menghubungkan jala-jala listrik 380V AC (L1/R, L2/S, L3/T) secara langsung ke terminal motor induksi 3-fasa (U1, V1, W1). Digunakan untuk motor 3-fasa berdaya kecil hingga menengah (≤ 5.5 kW) di mana lonjakan arus start masih dapat ditoleransi oleh jaringan suplai.",
         formulas: [
           { label: "Tegangan Jala-Jala", val: "VL = 380V AC (3 Fasa R, S, T)" },
@@ -2631,16 +2889,16 @@
           { label: "Torsi Start DOL", val: "T_start = 100% Torsi Pengasutan Langsung" }
         ],
         steps: [
-          { title: "1. Jalur Daya 3-Fasa Langsung (R-S-T → U1-V1-W1)", text: "Ketiga fasa melewati MCB 3P (1-2, 3-4, 5-6), kontaktor -KM1 (1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3), dan ketiga kutub TOR (-FT1) langsung menuju terminal motor U1, V1, W1. Sementara ujung kumparan W2-U2-V2 di-jumper di kotak terminal motor sesuai nameplate." },
-          { title: "2. Lampu Indikator H2 STOP / STANDBY (NC 21-22)", text: "Ketika MCB Kontrol (1-2) dinyalakan namun motor belum dijalankan, arus mengalir melewati kontak bantu NC -KM1 (pin 21-22) menuju lampu kuning H2 sebagai tanda panel bertegangan dalam kondisi standby/berhenti." },
-          { title: "3. Proses Start & Penguncian (13-14 NO)", text: "Saat PB START (3-4) ditekan, koil -KM1 (A1-A2) aktif: kontak utama menutup menyalakan motor, kontak NO 13-14 mengunci rangkaian, kontak NC 21-22 membuka mematikan lampu H2 STOP, dan lampu hijau H1 RUN menyala." },
+          { title: "1. Jalur Daya 3-Fasa Langsung (R-S-T → U1-V1-W1)", text: "Ketiga fasa melewati MCB -QM1 (1-2, 3-4, 5-6), kontaktor -KM1 (1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3), dan ketiga elemen bimetal -FT1 langsung menuju terminal motor U1, V1, W1. Sementara ujung kumparan W2-U2-V2 di-jumper di kotak terminal motor sesuai nameplate." },
+          { title: "2. Lampu Indikator H2 STOP / STANDBY (NC 21-22)", text: "Ketika MCB Kontrol -QM2 (1-2) dinyalakan namun motor belum dijalankan, arus mengalir melewati kontak bantu NC -KM1 (pin 21-22) menuju lampu kuning H2 sebagai tanda panel bertegangan dalam kondisi standby/berhenti." },
+          { title: "3. Proses Start & Penguncian (NO 13-14)", text: "Saat tombol START -SB2 (NO 3-4) ditekan, koil -KM1 (A1-A2) aktif: kontak utama menutup menyalakan motor, kontak NO 13-14 mengunci rangkaian, kontak NC 21-22 membuka mematikan lampu H2 STOP, dan lampu hijau H1 RUN menyala." },
           { title: "4. Proteksi Overload & Phase-Loss (-FT1)", text: "Jika salah satu fasa putus atau arus melebihi setelan TOR, kontak NC 95-96 segera memutus koil -KM1 dan kontak NO 97-98 menyalakan lampu merah H4 TRIP." }
         ],
         rows: [
-          { comp: "MCB 3P & 1P", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pengaman hubung singkat pada jalur daya 380V dan kontrol 220V." },
-          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NO: 13-14 | NC: 21-22 | A1-A2", desc: "Saklar utama 3-fasa, pengunci rangkaian (13-14), dan pemutus lampu H2 (21-22)." },
-          { comp: "-FT1 (TOR 3 Kutub)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | Kontrol: 95-96 (NC), 97-98 (NO)", desc: "Mendeteksi arus lebih dan ketidakseimbangan fasa pada penghantar R, S, T." },
-          { comp: "PB OFF & PB START", pins: "PB OFF: 1 - 2 (NC) | PB START: 3 - 4 (NO)", desc: "Tombol pengendali manual untuk mematikan dan menjalankan motor." },
+          { comp: "-QM1 & -QM2 (MCB)", pins: "Daya 3P: 1-2, 3-4, 5-6 | Kontrol 1P: 1-2", desc: "Pengaman hubung singkat pada jalur daya 380V dan kontrol 220V." },
+          { comp: "-KM1 (Kontaktor)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NO: 13-14 | NC: 21-22 | A1-A2", desc: "Saklar utama 3-fasa, pengunci rangkaian (NO 13-14), dan pemutus lampu H2 (NC 21-22)." },
+          { comp: "-FT1 (TOR 3 Kutub)", pins: "Daya: 1/L1-2/T1, 3/L2-4/T2, 5/L3-6/T3 | NC: 95-96 | NO: 97-98", desc: "Mendeteksi arus lebih dan ketidakseimbangan fasa pada penghantar R, S, T." },
+          { comp: "-SB1 & -SB2", pins: "STOP -SB1: 1 - 2 (NC) | START -SB2: 3 - 4 (NO)", desc: "Tombol pengendali manual untuk mematikan dan menjalankan motor." },
           { comp: "Pilot Lamp Panel", pins: "H1 RUN (X1-X2) | H2 STOP (X1-X2) | H4 TRIP (X1-X2)", desc: "Indikator status motor berjalan (Hijau), berhenti (Kuning), dan trip (Merah)." }
         ]
       }
@@ -2675,7 +2933,7 @@
         <table>
           <thead>
             <tr>
-              <th style="width:20%;">Komponen</th>
+              <th style="width:20%;">Komponen (IEC)</th>
               <th style="width:38%;">Nomor Pin / Terminal Standar IEC</th>
               <th style="width:42%;">Fungsi dalam Rangkaian</th>
             </tr>
